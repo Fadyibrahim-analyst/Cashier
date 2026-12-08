@@ -74,6 +74,29 @@
   .tag{display:inline-block;background:#e8f1fa;color:var(--brand);border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-inline-start:6px}
   .line .wv{font-size:22px;font-weight:800;color:var(--brand)}
   .line .wb{height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 12px;font-size:15px;font-weight:700;color:var(--brand)}
+  #shiftbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:#e6f4ea}
+  #shiftbar.warn{background:#fff4e0}
+  #shiftbar .sinfo{flex:1;min-width:0;font-size:14px;line-height:1.5}
+  #shiftbar .sinfo span{display:block;color:var(--muted);font-size:12px}
+  .btn.sm{height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .kv{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-weight:800}
+  .kv.neg b{color:var(--bad)}
+  table.tb{width:100%;border-collapse:collapse;font-size:13px}
+  table.tb th,table.tb td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+  table.tb td:first-child,table.tb th:first-child{text-align:right}
+  .field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff}
+  .field textarea{min-height:64px}
+  #soName,#moClosedBy,#rtReason,#scNotes,#moNotes{direction:rtl;text-align:right}
+  .rq{width:96px;height:44px;text-align:center;font-size:18px;border:1px solid var(--line);border-radius:10px}
+  .rd{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 6px;font-size:14px;background:#fff}
+  .inv{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;font:inherit;color:inherit}
+  .inv small{display:block;color:var(--muted);font-size:12px}
+  .checkrow{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:15px}
+  .checkrow input{width:22px;height:22px}
   .done{text-align:center;padding:40px 16px}
   .done .big{font-size:64px;color:var(--ok)}
   .done h2{margin:8px 0}
@@ -81,32 +104,44 @@
 </head>
 <body>
 
+
 <header>
   <h1>كاشير المنفذ</h1>
-  <button class="iconbtn" id="btnLabels" title="ملصقات الباركود">🏷</button>
+  <button class="iconbtn" id="btnLabels" title="ملصقات الباركود" style="font-size:13px;padding:0 10px">ملصقات</button>
   <button class="iconbtn" id="btnReload" title="تحديث">⟳</button>
   <button class="iconbtn" id="btnSettings" title="الإعدادات">⚙</button>
 </header>
+
+
+<div id="shiftbar" class="warn">
+  <div class="sinfo" id="shiftInfo"></div>
+  <button class="btn sec sm" id="btnReturn">↩ مرتجع</button>
+  <button class="btn sm" id="btnShift">فتح شيفت</button>
+</div>
+
 
 <div class="bar">
   <input id="search" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو اكتب الباركود…">
   <button class="btn" id="btnScan">مسح</button>
 </div>
 
+
 <div id="status"></div>
 <div id="list"><div class="empty">جاري التحميل…</div></div>
+
 
 <div id="cartbar">
   <div class="sum"><b id="cbTotal">0</b><span id="cbCount">السلة فارغة</span></div>
   <button class="btn" id="btnCart" disabled>عرض السلة</button>
 </div>
 
+
 <!-- السلة -->
 <div class="overlay" id="cartView">
   <header>
     <button class="iconbtn" id="cartBack">→</button>
     <h1>سلة البيع</h1>
-    <button class="iconbtn" id="cartClear" title="تفريغ السلة">🗑</button>
+    <button class="iconbtn" id="cartClear" title="تفريغ السلة" style="font-size:13px;padding:0 10px">تفريغ</button>
   </header>
   <div class="body" id="cartBody"></div>
   <div class="foot">
@@ -115,6 +150,7 @@
     <button class="btn ok" style="width:100%" id="btnSubmit">تسجيل البيع</button>
   </div>
 </div>
+
 
 <!-- المسح -->
 <div class="overlay" id="scan">
@@ -130,6 +166,7 @@
   </div>
   <div class="foot"><button class="btn sec" style="width:100%" id="scanDone">تم — العودة للسلة</button></div>
 </div>
+
 
 <!-- إدخال الوزن -->
 <div class="overlay" id="weigh">
@@ -150,6 +187,91 @@
   <div class="foot"><button class="btn ok" style="width:100%" id="wOk">إضافة للسلة</button></div>
 </div>
 
+
+<!-- فتح شيفت -->
+<div class="overlay" id="shOpen">
+  <header>
+    <button class="iconbtn" id="soBack">→</button>
+    <h1>فتح شيفت</h1>
+  </header>
+  <div class="body">
+    <div class="field">
+      <label for="soName">اسم الكاشير</label>
+      <input id="soName" type="text" list="names" autocomplete="off" placeholder="اكتب اسمك">
+      <datalist id="names"></datalist>
+    </div>
+    <div class="field">
+      <label for="soCash">المبلغ الموجود بالدرج الآن (اختياري)</label>
+      <input id="soCash" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 200">
+    </div>
+    <p class="hint">كل فاتورة ومرتجع بيتسجلوا على الشيفت المفتوح واسمك.</p>
+    <div id="soMsg"></div>
+    <button class="btn sec" style="width:100%;display:none" id="soForce"></button>
+  </div>
+  <div class="foot"><button class="btn ok" style="width:100%" id="soOk">فتح الشيفت</button></div>
+</div>
+
+
+<!-- إغلاق شيفت -->
+<div class="overlay" id="shClose">
+  <header>
+    <button class="iconbtn" id="scBack">→</button>
+    <h1>إغلاق الشيفت</h1>
+  </header>
+  <div class="body" id="scBody"></div>
+  <div class="foot" id="scFoot" style="display:none"><button class="btn ok" style="width:100%" id="scOk">إغلاق الشيفت</button></div>
+</div>
+
+
+<!-- المرتجعات -->
+<div class="overlay" id="retView">
+  <header>
+    <button class="iconbtn" id="rtBack">→</button>
+    <h1>مرتجع</h1>
+  </header>
+  <div class="body" id="rtBody"></div>
+  <div class="foot" id="rtFoot" style="display:none">
+    <div id="rtMsg"></div>
+    <div class="total"><span>إجمالي المرتجع</span><span id="rtTotal">0</span></div>
+    <button class="btn ok" style="width:100%" id="rtOk">تسجيل المرتجع</button>
+  </div>
+</div>
+
+
+<!-- الإقفال الشهري -->
+<div class="overlay" id="monView">
+  <header>
+    <button class="iconbtn" id="moBack">→</button>
+    <h1>إقفال شهري</h1>
+  </header>
+  <div class="body" id="moBody">
+    <div class="field">
+      <label for="moMonth">الشهر</label>
+      <input id="moMonth" type="month" style="direction:ltr">
+    </div>
+    <div class="field">
+      <label for="moPin">رمز المدير</label>
+      <input id="moPin" type="password" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="moClosedBy">اسم من يُقفل الشهر</label>
+      <input id="moClosedBy" type="text" autocomplete="off">
+    </div>
+    <div id="moMsg"></div>
+    <div id="moPreview"></div>
+    <div class="field" id="moNotesWrap" style="display:none">
+      <label for="moNotes">ملاحظات (اختياري)</label>
+      <textarea id="moNotes"></textarea>
+    </div>
+    <label class="checkrow" id="moEarlyWrap" style="display:none"><input type="checkbox" id="moEarly"> أؤكد إقفال الشهر قبل انتهائه — والبيع هيقف لحد أول الشهر الجاي</label>
+  </div>
+  <div class="foot">
+    <button class="btn sec" style="width:100%;margin-bottom:8px" id="moPrev">معاينة أرقام الشهر</button>
+    <button class="btn ok" style="width:100%;display:none" id="moOk">تأكيد الإقفال الشهري</button>
+  </div>
+</div>
+
+
 <!-- الإعدادات -->
 <div class="overlay" id="settings">
   <header>
@@ -167,11 +289,13 @@
     </div>
     <p class="hint">يُحفظ الرابط والرمز على هذا الجهاز فقط. الرمز هو نفس قيمة PIN المكتوبة في ملف Code.gs.</p>
     <div id="setMsg"></div>
+    <button class="btn sec" style="width:100%;margin-top:14px" id="btnMonth">إقفال شهري (للمدير)</button>
   </div>
   <div class="foot">
     <button class="btn" style="width:100%" id="setSave">حفظ واختبار الاتصال</button>
   </div>
 </div>
+
 
 <!-- نجاح البيع -->
 <div class="overlay" id="doneView">
@@ -187,11 +311,14 @@
   <div class="foot"><button class="btn ok" style="width:100%" id="doneNew">بيع جديد</button></div>
 </div>
 
+
 <div id="toast"></div>
+
 
 <script>
 (function(){
 'use strict';
+
 
 /* ===== الحالة ===== */
 const LS = {url:'ms_url', pin:'ms_pin', cart:'ms_cart'};
@@ -199,6 +326,7 @@ let products = [], byId = {}, byBarcode = {};
 let cart = {};                 // productId -> qty
 let reqId = null;              // رقم طلب البيع (يمنع تكرار الفاتورة عند إعادة المحاولة)
 let busy = false;
+
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -211,6 +339,7 @@ const r3 = n => Math.round(n * 1000) / 1000;
 const r2 = n => Math.round(n * 100) / 100;
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
+
 /* ===== واجهة عامة ===== */
 let toastT;
 function toast(msg, bad){
@@ -220,6 +349,7 @@ function toast(msg, bad){
 function show(id){ $(id).classList.add('show'); }
 function hide(id){ $(id).classList.remove('show'); }
 function setStatus(html){ $('status').innerHTML = html || ''; }
+
 
 /* ===== الاتصال بالخادم ===== */
 async function api(action, body){
@@ -237,6 +367,7 @@ async function api(action, body){
   }finally{ clearTimeout(timer); }
 }
 
+
 /* ===== المنتجات ===== */
 async function loadProducts(silent){
   if (!silent) $('list').innerHTML = '<div class="empty">جاري التحميل…</div>';
@@ -248,6 +379,8 @@ async function loadProducts(silent){
       return false;
     }
     products = r.products; byId = {}; byBarcode = {};
+    shift = r.shift || null; notUpgraded = !!r.notUpgraded; curMonth = r.month || ''; monthClosed = !!r.monthClosed;
+    renderShiftBar();
     products.forEach(p => { byId[p.id] = p; byBarcode[String(p.barcode)] = p; });
     setStatus('');
     fixCartToStock();
@@ -261,11 +394,13 @@ async function loadProducts(silent){
   }
 }
 
+
 function matches(p, q){
   if (!q) return true;
   const hay = norm([p.name, p.supplier, p.size, p.unit, p.barcode].join(' '));
   return norm(q).split(/\s+/).every(w => hay.indexOf(w) !== -1);
 }
+
 
 function renderList(){
   const q = $('search').value;
@@ -284,9 +419,11 @@ function renderList(){
   }).join('');
 }
 
+
 /* ===== السلة ===== */
 function saveCart(){ try{ localStorage.setItem(LS.cart, JSON.stringify(cart)); }catch(e){} }
 function touch(){ reqId = null; saveCart(); renderCartBar(); if ($('cartView').classList.contains('show')) renderCart(); }
+
 
 function fixCartToStock(){
   let changed = false;
@@ -298,8 +435,10 @@ function fixCartToStock(){
   if (changed){ reqId = null; saveCart(); toast('تم تعديل السلة حسب المخزون المتاح', true); }
 }
 
+
 function addToCart(p, qty){
   qty = qty || 1;
+  if (!shift){ toast(notUpgraded ? 'الشيت يحتاج ترقية أولًا' : 'افتح شيفتًا أولًا', true); if (!notUpgraded) openShiftOpen(); return false; }
   const cur = cart[p.id] || 0;
   if (p.balance <= 0){ toast('«' + p.name + '» نفد من المخزون', true); return false; }
   if (p.byWeight){ openWeight(p, 'add'); return 'weigh'; }
@@ -308,11 +447,13 @@ function addToCart(p, qty){
   return true;
 }
 
+
 function cartTotals(){
   let n = 0, w = 0, total = 0;
   Object.keys(cart).forEach(id => { const p = byId[id]; if (p){ if (p.byWeight) w += cart[id]; else n += cart[id]; total += r2(cart[id] * p.price); } });
   return {n, w: r3(w), lines: Object.keys(cart).length, total: r2(total)};
 }
+
 
 function renderCartBar(){
   const t = cartTotals();
@@ -320,6 +461,7 @@ function renderCartBar(){
   $('cbCount').textContent = t.lines ? (t.lines + ' صنف' + (t.n ? ' · ' + num(t.n) + ' قطعة' : '') + (t.w ? ' · ' + qf(t.w) + ' كجم' : '')) : 'السلة فارغة';
   $('btnCart').disabled = !t.lines;
 }
+
 
 function renderCart(){
   const ids = Object.keys(cart);
@@ -347,12 +489,15 @@ function renderCart(){
   $('btnSubmit').disabled = !ids.length || busy;
 }
 
+
 function openCart(){ $('cartMsg').innerHTML = ''; renderCart(); show('cartView'); }
+
 
 async function submitSale(){
   if (busy) return;
   const ids = Object.keys(cart);
   if (!ids.length) return;
+  if (!shift){ $('cartMsg').innerHTML = '<div class="msg bad">لا يوجد شيفت مفتوح. افتح شيفتًا أولًا.</div>'; return; }
   busy = true; $('btnSubmit').disabled = true; $('btnSubmit').textContent = 'جاري التسجيل…';
   $('cartMsg').innerHTML = '';
   if (!reqId) reqId = uid();
@@ -370,8 +515,9 @@ async function submitSale(){
       loadProducts(true);
     } else {
       $('cartMsg').innerHTML = '<div class="msg bad">' + esc(r.message || 'فشل تسجيل البيع') + '</div>';
-      reqId = null;
-      if (r.error === 'SALE_FAILED') await loadProducts(true);
+      // لا نصفّر reqId هنا: لو الخادم سجّل الفاتورة وبعدها حصل خطأ، نفس الرقم يمنع التكرار
+      if (r.error === 'NO_SHIFT'){ shift = null; renderShiftBar(); }
+      else if (r.error !== 'BAD_PIN') await loadProducts(true);
       renderCart();
     }
   }catch(e){
@@ -382,6 +528,7 @@ async function submitSale(){
     busy = false; $('btnSubmit').textContent = 'تسجيل البيع'; $('btnSubmit').disabled = !Object.keys(cart).length;
   }
 }
+
 
 /* ===== البحث / قارئ الباركود (لوحة المفاتيح) ===== */
 $('search').addEventListener('input', renderList);
@@ -398,6 +545,7 @@ $('list').addEventListener('click', e => {
   const p = byId[b.dataset.id]; if (!p) return;
   if (addToCart(p) === true) toast('أُضيف: ' + p.name);
 });
+
 
 /* ===== إدخال الوزن ===== */
 let wProd = null, wMode = 'add';
@@ -440,6 +588,7 @@ $('wInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.prevent
 $('wOk').addEventListener('click', confirmWeight);
 $('wClose').addEventListener('click', () => hide('weigh'));
 
+
 /* ===== أحداث السلة ===== */
 $('btnCart').addEventListener('click', openCart);
 $('cartBack').addEventListener('click', () => hide('cartView'));
@@ -464,6 +613,7 @@ $('btnLabels').addEventListener('click', () => {
 });
 $('btnReload').addEventListener('click', async () => { const ok = await loadProducts(); if (ok) toast('تم تحديث الأرصدة'); });
 
+
 /* ===== الإعدادات ===== */
 function openSettings(){
   $('setUrl').value = localStorage.getItem(LS.url) || '';
@@ -485,8 +635,10 @@ $('setSave').addEventListener('click', async () => {
   else $('setMsg').innerHTML = '<div class="msg bad">فشل الاتصال. راجع الرابط والرمز السري ونشر التطبيق (Anyone).</div>';
 });
 
+
 /* ===== مسح الباركود بالكاميرا ===== */
 let stream = null, scanTimer = null, h5 = null, lastCode = '', lastAt = 0;
+
 
 function onCode(raw){
   if ($('weigh').classList.contains('show')) return;   // لا نمسح أثناء إدخال الوزن
@@ -506,6 +658,7 @@ function onCode(raw){
   }
 }
 
+
 let actx;
 function beep(){
   try{
@@ -516,9 +669,11 @@ function beep(){
   }catch(e){}
 }
 
+
 function loadScript(src){
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 }
+
 
 async function startScan(){
   show('scan'); lastCode = ''; $('scanLast').textContent = 'جاري تشغيل الكاميرا…';
@@ -547,6 +702,7 @@ async function startScan(){
   }
 }
 
+
 async function stopScan(){
   clearInterval(scanTimer); scanTimer = null;
   if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
@@ -554,13 +710,348 @@ async function stopScan(){
   hide('scan');
 }
 
+
 $('btnScan').addEventListener('click', startScan);
 $('scanClose').addEventListener('click', stopScan);
 $('scanDone').addEventListener('click', async () => { await stopScan(); if (Object.keys(cart).length) openCart(); });
 
+
+/* ===== الشيفتات ===== */
+let shift = null, notUpgraded = false, curMonth = '', monthClosed = false;
+const normNum = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[،,٫]/g, '.').trim();
+function parseMoney(s){ s = normNum(s); if (s === '') return ''; return /^\d+(\.\d{1,2})?$/.test(s) ? Number(s) : NaN; }
+const hm = s => s ? String(s).slice(11, 16) : '';
+function netErr(e){ return e && e.message === 'NO_URL' ? 'أدخل رابط الخادم من الإعدادات.' : 'تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة أخرى.'; }
+
+
+function renderShiftBar(){
+  const bar = $('shiftbar'), info = $('shiftInfo'), b1 = $('btnShift'), b2 = $('btnReturn');
+  if (notUpgraded){
+    bar.className = 'warn'; info.innerHTML = '<b>الشيت يحتاج ترقية</b><span>شغّل الدالة upgradeForShifts في Apps Script مرة واحدة</span>';
+    b1.style.display = b2.style.display = 'none'; return;
+  }
+  b1.style.display = b2.style.display = '';
+  if (shift){
+    bar.className = 'ok';
+    info.innerHTML = '<b>' + esc(shift.cashier) + '</b> · ' + esc(shift.id) + ' منذ ' + esc(hm(shift.openedAt)) +
+      '<span>مبيعات ' + num(shift.sales) + ' · مرتجعات ' + num(shift.returns) + '</span>';
+    b1.textContent = 'إغلاق الشيفت'; b2.disabled = false;
+  } else {
+    bar.className = 'warn';
+    info.innerHTML = '<b>لا يوجد شيفت مفتوح</b><span>' + (monthClosed ? 'الشهر الحالي مُقفل' : 'افتح شيفتًا لتبدأ البيع') + '</span>';
+    b1.textContent = 'فتح شيفت'; b2.disabled = true;
+  }
+}
+$('btnShift').addEventListener('click', () => { shift ? openCloseShift() : openShiftOpen(); });
+
+
+function savedNames(){ try{ return JSON.parse(localStorage.getItem('ms_names') || '[]'); }catch(e){ return []; } }
+function rememberName(n){
+  const a = savedNames().filter(x => x !== n); a.unshift(n);
+  try{ localStorage.setItem('ms_names', JSON.stringify(a.slice(0, 8))); }catch(e){}
+}
+
+
+function openShiftOpen(){
+  const names = savedNames();
+  $('names').innerHTML = names.map(n => '<option value="' + esc(n) + '">').join('');
+  $('soName').value = names[0] || ''; $('soCash').value = '';
+  $('soMsg').innerHTML = ''; $('soForce').style.display = 'none'; $('soOk').disabled = false;
+  show('shOpen');
+}
+$('soBack').addEventListener('click', () => hide('shOpen'));
+$('soOk').addEventListener('click', async () => {
+  const name = $('soName').value.trim();
+  if (!name){ $('soMsg').innerHTML = '<div class="msg bad">اكتب اسم الكاشير.</div>'; return; }
+  const cash = parseMoney($('soCash').value);
+  if (cash !== '' && isNaN(cash)){ $('soMsg').innerHTML = '<div class="msg bad">المبلغ غير صحيح.</div>'; return; }
+  $('soOk').disabled = true; $('soMsg').innerHTML = ''; $('soForce').style.display = 'none';
+  try{
+    const r = await api('shift_open', {cashier: name, openingCash: cash});
+    if (r.ok){
+      rememberName(name); shift = r.shift; renderShiftBar(); hide('shOpen'); toast('تم فتح الشيفت: ' + name); loadProducts(true);
+    } else {
+      $('soMsg').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر فتح الشيفت') + '</div>';
+      if (r.error === 'SHIFT_OPEN'){
+        $('soForce').textContent = 'إغلاق شيفت ' + (r.extra && r.extra.shift ? r.extra.shift.cashier : '') + ' أولًا';
+        $('soForce').style.display = 'block';
+      }
+    }
+  }catch(e){ $('soMsg').innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
+  finally{ $('soOk').disabled = false; }
+});
+$('soForce').addEventListener('click', async () => {
+  if (!confirm('ده هيفتح شيفت كاشير تاني عشان تقفله من غير عدّ الدرج. متأكد؟')) return;
+  hide('shOpen'); await loadProducts(true); openCloseShift();
+});
+
+
+/* ----- إغلاق الشيفت ----- */
+let closeData = null;
+async function openCloseShift(){
+  $('scBody').innerHTML = '<div class="empty">جاري التحميل…</div>'; $('scFoot').style.display = 'none'; show('shClose');
+  try{
+    const r = await api('shift_summary');
+    if (!r.ok){
+      $('scBody').innerHTML = '<div class="msg bad">' + esc(r.message || 'خطأ') + '</div>';
+      if (r.error === 'NO_SHIFT'){ shift = null; renderShiftBar(); }
+      return;
+    }
+    closeData = r; renderCloseForm();
+  }catch(e){ $('scBody').innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
+}
+function itemsTable(items){
+  if (!items || !items.length) return '<div class="hint">لا توجد حركة بيع في هذا الشيفت.</div>';
+  return '<table class="tb"><tr><th>الصنف</th><th>بيع</th><th>رجع للمخزون</th><th>تالف</th></tr>' +
+    items.map(i => '<tr><td>' + esc(i.name) + '</td><td>' + qf(i.sold) + '</td><td>' + qf(i.returnedBack) + '</td><td>' + qf(i.damaged) + '</td></tr>').join('') + '</table>';
+}
+function renderCloseForm(){
+  const s = closeData.shift;
+  $('scBody').innerHTML =
+    '<div class="card"><h3>' + esc(s.cashier) + ' · ' + esc(s.id) + '</h3>' +
+    '<div class="kv"><span>فُتح</span><b>' + esc(s.openedAt) + '</b></div>' +
+    '<div class="kv"><span>عدد الفواتير</span><b>' + s.invoices + '</b></div>' +
+    '<div class="kv"><span>إجمالي المبيعات</span><b>' + num(s.sales) + '</b></div>' +
+    '<div class="kv"><span>إجمالي المرتجعات (' + s.returnsCount + ')</span><b>' + num(s.returns) + '</b></div>' +
+    '<div class="kv"><span>الصافي</span><b>' + num(s.net) + '</b></div>' +
+    '<div class="kv"><span>بداية الدرج</span><b>' + num(s.openingCash) + '</b></div>' +
+    '<div class="kv"><span>المتوقع بالدرج</span><b>' + num(s.expectedCash) + '</b></div></div>' +
+    '<div class="card"><h3>الأصناف</h3>' + itemsTable(closeData.items) + '</div>' +
+    '<div class="field"><label for="scCash">المبلغ الفعلي بالدرج (اختياري)</label>' +
+    '<input id="scCash" type="text" inputmode="decimal" autocomplete="off" placeholder="عدّ الدرج واكتب المبلغ"></div>' +
+    '<div class="kv" id="scDiffRow" style="display:none"><span>الفرق عن المتوقع</span><b id="scDiff"></b></div>' +
+    '<div class="field"><label for="scNotes">ملاحظات (اختياري)</label><textarea id="scNotes"></textarea></div>' +
+    '<div id="scMsg"></div>';
+  $('scFoot').style.display = ''; $('scOk').disabled = false;
+  $('scCash').addEventListener('input', () => {
+    const v = parseMoney($('scCash').value);
+    const row = $('scDiffRow');
+    if (v === '' || isNaN(v)){ row.style.display = 'none'; return; }
+    const d = r2(v - closeData.shift.expectedCash);
+    row.style.display = ''; row.className = 'kv' + (d < 0 ? ' neg' : '');
+    $('scDiff').textContent = (d > 0 ? '+' : '') + num(d);
+  });
+}
+$('scBack').addEventListener('click', () => hide('shClose'));
+$('scOk').addEventListener('click', async () => {
+  const counted = parseMoney($('scCash').value);
+  if (counted !== '' && isNaN(counted)){ $('scMsg').innerHTML = '<div class="msg bad">المبلغ الفعلي غير صحيح.</div>'; return; }
+  if (counted === '' && !confirm('لم تكتب المبلغ الفعلي بالدرج. هل تريد إغلاق الشيفت بدونه؟')) return;
+  $('scOk').disabled = true;
+  try{
+    const r = await api('shift_close', {shiftId: closeData.shift.id, countedCash: counted, notes: $('scNotes').value});
+    if (!r.ok){ $('scMsg').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر الإغلاق') + '</div>'; $('scOk').disabled = false; return; }
+    shift = null; cart = {}; reqId = null; saveCart(); renderCartBar(); renderShiftBar();
+    const diff = r.difference;
+    $('scFoot').style.display = 'none';
+    $('scBody').innerHTML =
+      '<div class="done"><div class="big">✓</div><h2>تم إغلاق الشيفت</h2><p>' + esc(r.shift.cashier) + ' · ' + esc(r.shift.id) + '</p></div>' +
+      '<div class="card"><div class="kv"><span>عدد الفواتير</span><b>' + r.stats.invoices + '</b></div>' +
+      '<div class="kv"><span>المبيعات</span><b>' + num(r.stats.sales) + '</b></div>' +
+      '<div class="kv"><span>المرتجعات</span><b>' + num(r.stats.returns) + '</b></div>' +
+      '<div class="kv"><span>الصافي</span><b>' + num(r.stats.net) + '</b></div>' +
+      '<div class="kv"><span>المتوقع بالدرج</span><b>' + num(r.expectedCash) + '</b></div>' +
+      (diff === '' ? '' : '<div class="kv' + (diff < 0 ? ' neg' : '') + '"><span>الفرق</span><b>' + (diff > 0 ? '+' : '') + num(diff) + '</b></div>') + '</div>' +
+      '<button class="btn" style="width:100%;margin-bottom:8px" id="scNew">فتح شيفت جديد</button>' +
+      '<button class="btn sec" style="width:100%" id="scDone">تم</button>';
+    $('scNew').addEventListener('click', () => { hide('shClose'); openShiftOpen(); });
+    $('scDone').addEventListener('click', () => hide('shClose'));
+    loadProducts(true);
+  }catch(e){ $('scMsg').innerHTML = '<div class="msg warn">' + netErr(e) + ' (لو لم تتأكد، افتح الصفحة وراجع حالة الشيفت قبل المحاولة).</div>'; $('scOk').disabled = false; }
+});
+
+
+/* ===== المرتجعات ===== */
+let retInv = null, retQty = {}, retDisp = {}, retReq = null, retBusy = false;
+function openReturn(){
+  if (!shift){ toast('افتح شيفتًا أولًا', true); return; }
+  retInv = null; retQty = {}; retDisp = {}; retReq = null;
+  $('rtFoot').style.display = 'none'; $('rtMsg').innerHTML = '';
+  $('rtBody').innerHTML =
+    '<div class="field"><label for="rtId">رقم الفاتورة</label>' +
+    '<input id="rtId" type="text" autocomplete="off" placeholder="مثال: S-0012" style="text-transform:uppercase"></div>' +
+    '<button class="btn" style="width:100%;margin-bottom:12px" id="rtFind">بحث</button>' +
+    '<div id="rtErr"></div><h3 style="margin:8px 0">آخر الفواتير</h3><div id="rtRecent"><div class="empty">جاري التحميل…</div></div>';
+  show('retView');
+  $('rtFind').addEventListener('click', () => loadInvoice($('rtId').value));
+  $('rtId').addEventListener('keydown', e => { if (e.key === 'Enter') loadInvoice($('rtId').value); });
+  loadRecent();
+}
+async function loadRecent(){
+  try{
+    const r = await api('invoices');
+    if (!r.ok){ $('rtRecent').innerHTML = '<div class="msg bad">' + esc(r.message || 'خطأ') + '</div>'; return; }
+    $('rtRecent').innerHTML = r.invoices.length ? r.invoices.map(v =>
+      '<button class="inv" data-id="' + esc(v.id) + '"><span><b>' + esc(v.id) + '</b><small>' + esc(v.at) + ' · ' + esc(v.cashier) + '</small></span>' +
+      '<span><b>' + num(v.total) + '</b>' + (v.returned ? '<small>مرتجع ' + num(v.returned) + '</small>' : '') + '</span></button>').join('')
+      : '<div class="empty">لا توجد فواتير بعد</div>';
+  }catch(e){ $('rtRecent').innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
+}
+async function loadInvoice(id){
+  id = String(id || '').trim().toUpperCase();
+  if (!id){ $('rtErr').innerHTML = '<div class="msg bad">اكتب رقم الفاتورة.</div>'; return; }
+  try{
+    const r = await api('invoice&saleId=' + encodeURIComponent(id));
+    if (!r.ok){ $('rtErr').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر تحميل الفاتورة') + '</div>'; return; }
+    retInv = r; retQty = {}; retDisp = {}; retReq = null; renderReturn();
+  }catch(e){ $('rtErr').innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
+}
+$('rtBody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('inv')) { loadInvoice(b.dataset.id); return; }
+  if (b.dataset.act === 'all'){
+    const line = b.closest('.line'); const l = retInv.lines.find(x => x.detailId === line.dataset.did);
+    retQty[l.detailId] = l.remaining; line.querySelector('.rq').value = String(l.remaining); retReq = null; updReturn();
+  }
+  if (b.dataset.act === 'back'){ openReturn(); }
+});
+$('rtBody').addEventListener('input', e => {
+  if (!e.target.classList.contains('rq')) return;
+  const line = e.target.closest('.line'); const l = retInv.lines.find(x => x.detailId === line.dataset.did);
+  retQty[l.detailId] = e.target.value; retReq = null; updReturn();
+});
+$('rtBody').addEventListener('change', e => {
+  if (!e.target.classList.contains('rd')) return;
+  const line = e.target.closest('.line'); retDisp[line.dataset.did] = e.target.value; retReq = null;
+});
+function lineQty(l){
+  const raw = retQty[l.detailId];
+  if (raw === undefined || String(raw).trim() === '') return 0;
+  const q = parseW(raw);
+  return isNaN(q) ? NaN : q;
+}
+function lineRefund(l, q){ return q >= l.remaining - 1e-9 ? Math.max(0, r2(l.lineTotal - l.refunded)) : r2(q * l.price); }
+function renderReturn(){
+  const inv = retInv.sale;
+  $('rtBody').innerHTML =
+    '<div class="card"><div class="kv"><span>الفاتورة</span><b>' + esc(inv.id) + '</b></div>' +
+    '<div class="kv"><span>التاريخ</span><b>' + esc(inv.at) + '</b></div>' +
+    '<div class="kv"><span>الكاشير</span><b>' + esc(inv.cashier) + '</b></div>' +
+    '<div class="kv"><span>إجمالي الفاتورة</span><b>' + num(inv.total) + '</b></div></div>' +
+    retInv.lines.map(l => {
+      if (l.remaining <= 1e-9) return '<div class="line" style="opacity:.55"><div class="top"><span>' + esc(l.name) + '</span><span>' + num(l.price) + '</span></div><div class="sub">تم إرجاعه بالكامل</div></div>';
+      return '<div class="line" data-did="' + esc(l.detailId) + '"><div class="top"><span>' + esc(l.name) + '</span><span>' + num(l.price) + (l.byWeight ? ' / كجم' : '') + '</span></div>' +
+        '<div class="sub">اشتُري: ' + qf(l.qty) + (l.byWeight ? ' كجم' : '') + ' · ارتجع سابقًا: ' + qf(l.returnedQty) + ' · المتاح للإرجاع: ' + qf(l.remaining) + '</div>' +
+        '<div class="ctl"><input class="rq" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (l.byWeight ? 'كجم' : 'العدد') + '">' +
+        '<button class="wb" data-act="all">الكل</button>' +
+        '<select class="rd"><option value="مخزون">يرجع للمخزون</option><option value="تالف">تالف</option></select>' +
+        '<span class="lt" data-ref>0</span></div></div>';
+    }).join('') +
+    '<div class="field"><label for="rtReason">سبب المرتجع (اختياري)</label><input id="rtReason" type="text" autocomplete="off"></div>' +
+    '<button class="btn sec" style="width:100%" data-act="back">اختيار فاتورة أخرى</button>';
+  $('rtFoot').style.display = ''; $('rtMsg').innerHTML = ''; updReturn();
+}
+function updReturn(){
+  if (!retInv) return;
+  let total = 0, any = false, bad = false;
+  document.querySelectorAll('#rtBody .line[data-did]').forEach(el => {
+    const l = retInv.lines.find(x => x.detailId === el.dataset.did);
+    const q = lineQty(l); const out = el.querySelector('[data-ref]');
+    if (!q){ out.textContent = '0'; if (isNaN(q)) bad = true; return; }
+    if (q <= 0 || q > l.remaining + 1e-9 || (!l.byWeight && !Number.isInteger(q))){ out.textContent = '⚠'; bad = true; return; }
+    const ref = lineRefund(l, q); total += ref; any = true; out.textContent = num(ref);
+  });
+  $('rtTotal').textContent = num(r2(total));
+  $('rtOk').disabled = !any || bad || retBusy;
+}
+$('rtBack').addEventListener('click', () => hide('retView'));
+$('rtOk').addEventListener('click', async () => {
+  if (retBusy || !retInv) return;
+  const items = [];
+  for (const l of retInv.lines){
+    const q = lineQty(l); if (!q) continue;
+    items.push({detailId: l.detailId, qty: q, disposition: (retDisp[l.detailId] || 'مخزون')});
+  }
+  if (!items.length) return;
+  retBusy = true; $('rtOk').disabled = true; $('rtMsg').innerHTML = '';
+  if (!retReq) retReq = uid();
+  try{
+    const r = await api('return', {requestId: retReq, saleId: retInv.sale.id, reason: ($('rtReason') ? $('rtReason').value : ''), items});
+    if (r.ok){
+      $('rtFoot').style.display = 'none';
+      $('rtBody').innerHTML = '<div class="done"><div class="big">✓</div><h2>تم تسجيل المرتجع</h2><p>رقم المرتجع: <b>' + esc(r.returnId) + '</b></p>' +
+        '<p>المبلغ المردود: <b>' + num(r.total) + '</b></p><p class="hint">' + (r.duplicate ? 'هذا المرتجع كان مسجلًا بالفعل ولم يُكرَّر.' : '') + '</p></div>' +
+        '<button class="btn ok" style="width:100%" id="rtDone">تم</button>';
+      $('rtDone').addEventListener('click', () => hide('retView'));
+      retReq = null; loadProducts(true);
+    } else {
+      $('rtMsg').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر تسجيل المرتجع') + '</div>';
+      // لا نصفّر retReq هنا لنفس السبب: منع تكرار المرتجع
+      if (r.error === 'NO_SHIFT'){ shift = null; renderShiftBar(); }
+    }
+  }catch(e){
+    $('rtMsg').innerHTML = '<div class="msg warn">تعذر التأكد من وصول الطلب. اضغط «تسجيل المرتجع» مرة أخرى — النظام يمنع التكرار.</div>';
+  }finally{ retBusy = false; updReturn(); }
+});
+$('btnReturn').addEventListener('click', openReturn);
+
+
+/* ===== الإقفال الشهري ===== */
+let moReady = false;
+function openMonth(){
+  hide('settings');
+  $('moMonth').value = curMonth || '';
+  $('moPin').value = ''; $('moMsg').innerHTML = ''; $('moPreview').innerHTML = '';
+  $('moNotesWrap').style.display = 'none'; $('moEarlyWrap').style.display = 'none'; $('moOk').style.display = 'none';
+  $('moEarly').checked = false; $('moPrev').disabled = false; moReady = false;
+  show('monView');
+}
+$('btnMonth').addEventListener('click', openMonth);
+$('moBack').addEventListener('click', () => hide('monView'));
+['moMonth', 'moPin'].forEach(id => $(id).addEventListener('input', () => { $('moOk').style.display = 'none'; $('moPreview').innerHTML = ''; moReady = false; }));
+$('moPrev').addEventListener('click', async () => {
+  const month = $('moMonth').value, pin = $('moPin').value;
+  if (!month || !pin){ $('moMsg').innerHTML = '<div class="msg bad">اختر الشهر واكتب رمز المدير.</div>'; return; }
+  $('moMsg').innerHTML = ''; $('moPrev').disabled = true;
+  try{
+    const r = await api('month_preview&month=' + encodeURIComponent(month) + '&managerPin=' + encodeURIComponent(pin));
+    if (!r.ok){ $('moMsg').innerHTML = '<div class="msg bad">' + esc(r.message || 'خطأ') + '</div>'; return; }
+    const st = r.stats;
+    let warn = '';
+    if (r.closed) warn += '<div class="msg bad">هذا الشهر مُقفل بالفعل.</div>';
+    if (r.openShift) warn += '<div class="msg bad">يوجد شيفت مفتوح (' + esc(r.openShift.cashier) + '). أغلقه أولًا.</div>';
+    if (!r.over) warn += '<div class="msg warn">الشهر لم ينتهِ بعد.</div>';
+    $('moPreview').innerHTML = warn +
+      '<div class="card"><h3>أرقام شهر ' + esc(r.month) + '</h3>' +
+      '<div class="kv"><span>عدد الفواتير</span><b>' + st.invoices + '</b></div>' +
+      '<div class="kv"><span>إجمالي المبيعات</span><b>' + num(st.sales) + '</b></div>' +
+      '<div class="kv"><span>المرتجعات (' + st.returnsCount + ')</span><b>' + num(st.returns) + '</b></div>' +
+      '<div class="kv"><span>الصافي</span><b>' + num(st.net) + '</b></div>' +
+      '<div class="kv"><span>عدد الشيفتات المغلقة</span><b>' + st.shifts + '</b></div></div>';
+    moReady = !r.closed && !r.openShift;
+    $('moNotesWrap').style.display = moReady ? '' : 'none';
+    $('moEarlyWrap').style.display = (moReady && !r.over) ? '' : 'none';
+    $('moOk').style.display = moReady ? '' : 'none';
+  }catch(e){ $('moMsg').innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
+  finally{ $('moPrev').disabled = false; }
+});
+$('moOk').addEventListener('click', async () => {
+  if (!moReady) return;
+  const month = $('moMonth').value, pin = $('moPin').value;
+  if (!confirm('تأكيد الإقفال الشهري لشهر ' + month + '؟ لا يمكن التراجع من الواجهة.' +
+      ($('moEarly').checked ? '\n\nالشهر لسه ما خلصش: لو قفلته دلوقتي مش هينفع تفتح شيفت ولا تبيع لحد أول الشهر الجاي.' : ''))) return;
+  $('moOk').disabled = true; $('moMsg').innerHTML = '';
+  try{
+    const r = await api('month_close', {month, managerPin: pin, closedBy: $('moClosedBy').value, notes: $('moNotes').value, confirmEarly: $('moEarly').checked});
+    if (!r.ok){ $('moMsg').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر الإقفال') + '</div>'; return; }
+    $('moOk').style.display = 'none'; $('moPrev').style.display = 'none'; moReady = false;
+    $('moBody').innerHTML = '<div class="done"><div class="big">✓</div><h2>تم إقفال شهر ' + esc(r.month) + '</h2></div>' +
+      '<div class="card"><div class="kv"><span>الفواتير</span><b>' + r.stats.invoices + '</b></div>' +
+      '<div class="kv"><span>المبيعات</span><b>' + num(r.stats.sales) + '</b></div>' +
+      '<div class="kv"><span>المرتجعات</span><b>' + num(r.stats.returns) + '</b></div>' +
+      '<div class="kv"><span>الصافي</span><b>' + num(r.stats.net) + '</b></div></div>' +
+      '<p class="hint">تم حفظ الأرقام ولقطة أرصدة المخزون (' + r.snapshotRows + ' صنف) في ورقتي «الإقفال الشهري» و«أرصدة نهاية الشهر».</p>' +
+      '<button class="btn ok" style="width:100%" id="moDone">تم</button>';
+    $('moDone').addEventListener('click', () => { $('moPrev').style.display = ''; hide('monView'); });
+    loadProducts(true);
+  }catch(e){ $('moMsg').innerHTML = '<div class="msg warn">' + netErr(e) + ' (راجع ورقة الإقفال الشهري قبل إعادة المحاولة).</div>'; }
+  finally{ $('moOk').disabled = false; }
+});
+
+
 /* ===== بدء التشغيل ===== */
 try{ const c = JSON.parse(localStorage.getItem(LS.cart) || '{}'); if (c && typeof c === 'object') cart = c; }catch(e){ cart = {}; }
-renderCartBar();
+renderCartBar(); renderShiftBar();
 if (!localStorage.getItem(LS.url)){ $('list').innerHTML = ''; openSettings(); }
 else loadProducts();
 })();
