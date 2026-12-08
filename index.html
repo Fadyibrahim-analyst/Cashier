@@ -3,164 +3,336 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1F4E78">
+<meta name="theme-color" content="#0B4A86">
 <title>كاشير المنفذ</title>
 <style>
+  /* ===== الأساسيات ===== */
   :root{
-    --bg:#f4f6f8; --card:#fff; --ink:#1b2430; --muted:#6b7785; --line:#e1e6eb;
-    --brand:#1F4E78; --brand-ink:#fff; --ok:#1e8e4e; --bad:#c62828; --warn:#b26a00;
+    --bg:#eef2f6; --card:#fff; --ink:#10161d; --muted:#3c4854; --line:#c8d2dc;
+    --brand:#0b4a86; --brand-ink:#fff; --ok:#146c33; --bad:#b3261e; --warn:#8a4a00;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;margin:0}
-  body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;
-       display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-  header{background:var(--brand);color:var(--brand-ink);display:flex;align-items:center;gap:8px;padding:10px 12px}
-  header h1{font-size:18px;margin:0;flex:1}
-  .iconbtn{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;min-width:44px;height:44px;font-size:20px}
-  .bar{display:flex;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
-  .bar input{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:var(--ink)}
-  .btn{height:48px;border:0;border-radius:12px;padding:0 16px;font-size:16px;font-weight:600;background:var(--brand);color:#fff}
-  .btn.sec{background:#e8eef4;color:var(--brand)}
+  body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);
+       font-size:20px;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);overflow:hidden}
+
+  /* ===== الشريط العلوي ===== */
+  body > header{background:var(--brand);color:#fff;display:flex;align-items:baseline;gap:10px;padding:13px 16px;flex:none}
+  body > header h1{font-size:24px;margin:0;font-weight:800}
+  body > header .hsub{font-size:17px;opacity:.92;margin-inline-start:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%;min-width:0}
+  .tools{display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:2px solid var(--line);padding:5px 14px;flex:none;overflow:hidden}
+  .tools .btn{height:58px;font-size:19px;padding:0 18px;border-radius:14px}
+  .tools .btn{flex:none;white-space:nowrap;padding:0 14px;font-size:18px}
+
+  /* ===== البحث ===== */
+  .bar{display:flex;gap:10px;padding:10px 14px;background:var(--card);border-bottom:2px solid var(--line);flex:none}
+  .bar input{flex:1;min-width:0;height:62px;border:2px solid var(--line);border-radius:14px;padding:0 14px;
+             font-size:20px;background:#fff;color:var(--ink);font-family:inherit}
+  .bar input::placeholder{color:#5b6773}
+
+  /* ===== الأزرار ===== */
+  .btn{height:72px;border:0;border-radius:16px;padding:0 22px;font-size:21px;font-weight:800;font-family:inherit;
+       background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .btn.sec{background:#e3e9ef;color:var(--brand)}
   .btn.ok{background:var(--ok)}
-  .btn:disabled{opacity:.5}
-  #list{flex:1;overflow:auto;padding:10px 12px 110px}
-  .p{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);
-     border-radius:14px;padding:12px;margin-bottom:8px;font:inherit;color:inherit}
-  .p .info{flex:1;min-width:0}
-  .p .nm{font-weight:700;font-size:17px}
-  .p .mt{color:var(--muted);font-size:14px;margin-top:2px}
-  .p .pr{font-weight:800;font-size:18px;color:var(--brand);white-space:nowrap}
-  .p .bl{font-size:13px;margin-top:4px;color:var(--muted)}
-  .p.out{opacity:.5}
-  .p.out .bl{color:var(--bad);font-weight:700}
-  .empty{text-align:center;color:var(--muted);padding:40px 10px}
-  #cartbar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-           display:flex;align-items:center;gap:10px;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
-  #cartbar .sum{flex:1}
-  #cartbar .sum b{font-size:20px}
-  #cartbar .sum span{display:block;color:var(--muted);font-size:13px}
-  .overlay{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+  .btn.out{background:#fff;border:3px solid #9fb0c0;color:#22303d}
+  .btn.big{height:96px;font-size:26px;width:100%;border-radius:18px}
+  .btn.sm{height:56px;padding:0 16px;font-size:18px}
+  .btn:disabled{opacity:.45}
+  .iconbtn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;min-height:58px;padding:0 18px;
+           font-size:19px;font-weight:700;font-family:inherit}
+
+  /* ===== قائمة المنتجات ===== */
+  #status{padding:0 14px;flex:none}
+  #status:not(:empty){padding-top:10px}
+  #list{flex:1;overflow:auto;padding:10px 14px 120px;-webkit-overflow-scrolling:touch}
+  .row{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card);
+       border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;font:inherit;color:inherit;min-height:112px}
+  .row .rinfo{flex:1;min-width:0}
+  .row .nm{font-weight:800;font-size:25px;line-height:1.25}
+  .row .mt{color:var(--muted);font-size:17px;margin-top:5px}
+  .row .pr{font-weight:900;font-size:29px;color:var(--brand);white-space:nowrap}
+  .row .pr small{font-size:15px;font-weight:700}
+  .row.out{opacity:.55}
+  .row.out .mt{color:var(--bad);font-weight:700}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:20px;line-height:1.7}
+
+  /* ===== شريط السلة ===== */
+  #cartbar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:3px solid var(--brand);
+           padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;
+           box-shadow:0 -6px 18px rgba(0,0,0,.10);z-index:15}
+  #cartbar .sum{flex:1;min-width:0}
+  #cartbar .sum b{font-size:40px;font-weight:900;display:block;line-height:1.05}
+  #cartbar .sum span{display:block;color:var(--muted);font-size:17px;margin-top:2px}
+  #cartbar .btn{height:74px;font-size:21px;white-space:nowrap}
+
+  /* ===== الشاشات (overlay) ===== */
+  .overlay{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;
+           padding-top:env(safe-area-inset-top)}
   .overlay.show{display:flex}
-  .overlay .body{flex:1;overflow:auto;padding:12px}
-  .overlay .foot{padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
-  .line{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
-  .line .top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
-  .line .sub{color:var(--muted);font-size:14px;margin-top:2px}
-  .line .ctl{display:flex;align-items:center;gap:10px;margin-top:10px}
-  .q{display:flex;align-items:center;gap:6px}
-  .q button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px;font-weight:700;color:var(--brand)}
-  .q span{min-width:36px;text-align:center;font-size:20px;font-weight:800}
-  .line .lt{margin-inline-start:auto;font-weight:800;font-size:18px}
-  .line .rm{border:0;background:none;color:var(--bad);font-size:14px;padding:8px}
-  .line .drow{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
-  .line .drow label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
-  .line .din{width:92px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px;text-align:center;direction:ltr;background:#fff;color:var(--ink)}
+  .overlay header{background:var(--brand);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px;flex:none}
+  .overlay header h1{font-size:24px;margin:0;font-weight:800;flex:1;text-align:center}
+  .overlay header .hsub{font-size:17px;opacity:.92;white-space:nowrap}
+  .overlay .body{flex:1;overflow:auto;padding:12px 14px;-webkit-overflow-scrolling:touch}
+  .overlay .foot{padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--line);flex:none}
+  #qtyView{z-index:45}
+  #weigh{z-index:40}
+
+  /* ===== شاشة الكمية ===== */
+  .qwrap{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+         padding:16px 18px calc(18px + env(safe-area-inset-bottom));text-align:center}
+  .qname{font-size:29px;font-weight:900;line-height:1.3}
+  .qprice{font-size:21px;color:var(--muted)}
+  .qbig{font-size:104px;font-weight:900;line-height:1;color:var(--brand)}
+  .qctl{display:flex;align-items:center;gap:26px;margin:4px 0 6px}
+  .qb{width:104px;height:104px;border-radius:24px;border:3px solid var(--brand);background:#fff;color:var(--brand);
+      font-size:52px;font-weight:900;font-family:inherit;line-height:1}
+  .qb.solid{background:var(--brand);color:#fff}
+  .qlabel{font-size:19px;color:var(--muted)}
+  .discbox{width:100%;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;
+           display:flex;align-items:center;gap:12px}
+  .discbox label{font-size:19px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .discbox input{flex:1;min-width:0;height:58px;border:2px solid var(--line);border-radius:12px;text-align:center;
+                 font-size:25px;font-weight:800;font-family:inherit;color:var(--ink);direction:ltr}
+  .discbox input.bad{border-color:var(--bad);background:#fdecea;color:var(--bad)}
+  .discbox .dhint{font-size:16px;color:var(--warn);font-weight:700}
+  .qnet{font-size:26px;font-weight:900;color:var(--brand)}
+  .qmsg{width:100%}
+  #qDel{margin-top:2px}
+
+  /* ===== سلة البيع ===== */
+  .line{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+  .line .nm{font-weight:800;font-size:24px}
+  .line .top{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:22px}
+  .line .sub{color:var(--muted);font-size:19px;margin-top:5px;font-weight:600}
+  .line .mid{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .line .lt{margin-inline-start:auto;font-weight:900;font-size:34px}
+  .line .edit{height:64px;font-size:20px;padding:0 22px}
+  .line .ctl{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .q{display:flex;align-items:center;gap:8px}
+  .q button{width:64px;height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:34px;
+            font-weight:900;color:var(--brand);font-family:inherit}
+  .q span{min-width:44px;text-align:center;font-size:30px;font-weight:900}
+  .line .rm{border:0;background:none;color:var(--bad);font-size:18px;padding:10px;font-family:inherit;font-weight:700}
+  .line .wb{height:58px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:0 16px;font-size:18px;
+            font-weight:800;color:var(--brand);font-family:inherit}
+  .line .wv{font-size:26px;font-weight:900;color:var(--brand)}
+  .line .drow{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+  .line .drow label{display:flex;align-items:center;gap:8px;font-size:19px;color:var(--muted);font-weight:700}
+  .line .din{width:118px;height:58px;border:2px solid var(--line);border-radius:12px;padding:0 8px;font-size:25px;
+             text-align:center;direction:ltr;background:#fff;color:var(--ink);font-family:inherit;font-weight:800}
   .line .din.bad{border-color:var(--bad);background:#fdecea;color:var(--bad)}
-  .line .dnet{margin-inline-start:auto;font-size:13px;color:var(--muted)}
-  .total{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:800;margin-bottom:10px}
-  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:#1b2430;color:#fff;
-         padding:10px 16px;border-radius:12px;font-size:15px;z-index:50;display:none;max-width:90%;text-align:center}
+  .line .dnet{margin-inline-start:auto;font-size:17px;color:var(--muted)}
+  .clr{margin:6px 0 10px;font-size:20px;height:76px}
+  .total{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:22px;margin-bottom:4px}
+  .total span:last-child{font-size:52px;font-weight:900;color:var(--brand)}
+  .dsum{font-size:19px;color:var(--muted);margin-bottom:10px}
+
+  /* ===== تم البيع ===== */
+  #doneView{background:var(--bg)}
+  .donewrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 26px 22px;text-align:center}
+  .donewrap .check{font-size:112px;color:var(--ok);line-height:1}
+  .donewrap h2{font-size:34px;margin:10px 0 0}
+  .donewrap .amount{font-size:80px;font-weight:900;line-height:1.1;margin-top:6px}
+  .donewrap .unit{font-size:26px;font-weight:800;color:var(--muted)}
+  .donewrap .meta{font-size:20px;color:var(--muted);line-height:1.6;margin-top:12px}
+  .donewrap .acts{width:100%;margin-top:auto}
+  .donewrap .acts .btn + .btn{margin-top:12px}
+
+  /* ===== الرسائل ===== */
+  #toast{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:#10161d;color:#fff;
+         padding:14px 22px;border-radius:14px;font-size:19px;font-weight:700;z-index:60;display:none;
+         max-width:90%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35)}
   #toast.bad{background:var(--bad)}
-  .field{margin-bottom:14px}
-  .field label{display:block;font-weight:700;margin-bottom:6px}
-  .field input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;direction:ltr;text-align:left}
-  .hint{color:var(--muted);font-size:14px;line-height:1.6}
-  .msg{padding:12px;border-radius:12px;margin-bottom:12px;font-size:15px;line-height:1.6}
+  .msg{padding:14px 16px;border-radius:14px;margin-bottom:12px;font-size:18px;line-height:1.6;font-weight:700}
   .msg.bad{background:#fdecea;color:var(--bad)}
   .msg.ok{background:#e6f4ea;color:var(--ok)}
   .msg.warn{background:#fff4e0;color:var(--warn)}
+  .hint{color:var(--muted);font-size:18px;line-height:1.7}
+  .tag{display:inline-block;background:#e3eefb;color:var(--brand);border-radius:8px;padding:1px 8px;font-size:14px;
+       font-weight:800;margin-inline-start:6px}
+
+  /* ===== الحقول ===== */
+  .field{margin-bottom:16px}
+  .field label{display:block;font-weight:800;margin-bottom:8px;font-size:19px}
+  .field input{width:100%;height:64px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font-size:21px;
+               direction:ltr;text-align:left;font-family:inherit;background:#fff;color:var(--ink)}
+  .field textarea,.field select{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;
+               font-size:19px;font-family:inherit;background:#fff;color:var(--ink)}
+  .field textarea{min-height:80px}
+  #soName,#moClosedBy,#rtReason,#scNotes,#moNotes,#moPin,#setUrl,#setPin{direction:rtl;text-align:right}
+  #setUrl{direction:ltr;text-align:left}
+  .checkrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:19px;line-height:1.5}
+  .checkrow input{width:28px;height:28px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+  .card h3{margin:0 0 8px;font-size:20px}
+  .kv{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:2px solid var(--line);font-size:18px}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-weight:900}
+  .kv.neg b{color:var(--bad)}
+  table.tb{width:100%;border-collapse:collapse;font-size:17px}
+  table.tb th,table.tb td{padding:8px 4px;text-align:center;border-bottom:2px solid var(--line)}
+  table.tb td:first-child,table.tb th:first-child{text-align:right}
+  .rq{width:110px;height:58px;text-align:center;font-size:24px;border:2px solid var(--line);border-radius:12px;
+      font-family:inherit;font-weight:800}
+  .rd{height:58px;border:2px solid var(--line);border-radius:12px;padding:0 8px;font-size:17px;background:#fff;font-family:inherit}
+  .inv{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:right;background:var(--card);
+       border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;font:inherit;color:inherit}
+  .inv b{font-size:22px}
+  .inv small{display:block;color:var(--muted);font-size:17px;margin-top:2px}
+  .done{text-align:center;padding:30px 10px}
+  .done .big{font-size:96px;color:var(--ok);line-height:1}
+  .done h2{margin:10px 0;font-size:30px}
+  .done p{margin:6px 0;font-size:19px}
+
+  /* ===== الكاميرا ===== */
   #scan .vwrap{position:relative;flex:1;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
   #scan video{width:100%;height:100%;object-fit:cover}
   #reader{width:100%}
   #scan .guide{position:absolute;inset:30% 8%;border:3px solid rgba(255,255,255,.85);border-radius:14px;pointer-events:none}
-  #scan .last{position:absolute;top:12px;left:12px;right:12px;background:rgba(0,0,0,.65);color:#fff;border-radius:12px;padding:10px;text-align:center;font-size:16px;min-height:44px}
-  #weigh{z-index:40}
-  #weigh .field input{font-size:24px;height:56px;text-align:center}
-  .tag{display:inline-block;background:#e8f1fa;color:var(--brand);border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-inline-start:6px}
-  .line .wv{font-size:22px;font-weight:800;color:var(--brand)}
-  .line .wb{height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 12px;font-size:15px;font-weight:700;color:var(--brand)}
-  #shiftbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:#e6f4ea}
-  #shiftbar.warn{background:#fff4e0}
-  #shiftbar .sinfo{flex:1;min-width:0;font-size:14px;line-height:1.5}
-  #shiftbar .sinfo span{display:block;color:var(--muted);font-size:12px}
-  .btn.sm{height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-  .card h3{margin:0 0 6px;font-size:16px}
-  .kv{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-  .kv:last-child{border-bottom:0}
-  .kv b{font-weight:800}
-  .kv.neg b{color:var(--bad)}
-  table.tb{width:100%;border-collapse:collapse;font-size:13px}
-  table.tb th,table.tb td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
-  table.tb td:first-child,table.tb th:first-child{text-align:right}
-  .field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff}
-  .field textarea{min-height:64px}
-  #soName,#moClosedBy,#rtReason,#scNotes,#moNotes{direction:rtl;text-align:right}
-  .rq{width:96px;height:44px;text-align:center;font-size:18px;border:1px solid var(--line);border-radius:10px}
-  .rd{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 6px;font-size:14px;background:#fff}
-  .inv{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;font:inherit;color:inherit}
-  .inv small{display:block;color:var(--muted);font-size:12px}
-  .checkrow{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:15px}
-  .checkrow input{width:22px;height:22px}
-  .done{text-align:center;padding:40px 16px}
-  .done .big{font-size:64px;color:var(--ok)}
-  .done h2{margin:8px 0}
+  #scan .last{position:absolute;top:12px;left:12px;right:12px;background:rgba(0,0,0,.7);color:#fff;border-radius:12px;
+              padding:12px;text-align:center;font-size:19px;font-weight:700;min-height:50px}
+
+  /* ===== إدخال الوزن ===== */
+  #weigh .field input{font-size:64px;height:130px;text-align:center;font-weight:900;color:var(--brand);direction:ltr}
+  #weigh .qctl{margin:2px 0 8px}
+  #wName{font-size:26px;font-weight:900}
+  #wPrice{font-size:20px;color:var(--brand);font-weight:800}
+  #wInfo{font-size:18px}
+
+  /* ===== المرتجع بالمنتج ===== */
+  .qbig.wq{width:100%;border:3px solid var(--line);border-radius:16px;background:#fff;text-align:center;
+           font-family:inherit;font-weight:900;font-size:64px;padding:0}
+  .seg2{display:flex;gap:10px;margin-top:12px}
+  .seg2 button{flex:1;height:66px;border-radius:14px;border:3px solid #9fb0c0;background:#fff;color:#22303d;
+               font-family:inherit;font-weight:800;font-size:19px}
+  .seg2 button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .pick{display:flex;flex-direction:column;gap:12px;margin-bottom:6px}
+  .rh{font-size:20px;font-weight:800;color:var(--muted);margin:16px 0 8px}
+  .ret{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);
+       border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .ret .ri{flex:1;min-width:0}
+  .ret .rn{font-weight:800;font-size:20px;line-height:1.3}
+  .ret .rs{color:var(--muted);font-size:16px;margin-top:3px}
+  .ret .ra{font-weight:900;font-size:24px;color:var(--brand);white-space:nowrap}
+  .two{display:flex;gap:10px}
+  .two .field{flex:1;margin-bottom:0}
+  #rpQty{justify-content:flex-start;gap:9px;padding-top:10px}
+  #rpQty .qname{font-size:25px;line-height:1.25}
+  #rpQty .qprice{font-size:19px}
+  #rpQty .qbig{font-size:68px}
+  #rpQty .qctl{gap:18px;margin:0 0 2px}
+  #rpQty .qb{width:88px;height:88px;border-radius:20px}
+  #rpQty .qbig.wq{font-size:56px;height:92px}
+  #rpQty .qnet{font-size:24px}
+  #rpQty .field{margin-bottom:0}
+  #rpQty .seg2 button{height:60px;font-size:18px}
+  .seg3{display:flex;gap:10px;align-items:center;margin-top:2px}
+  .seg3 .sl{font-size:18px;font-weight:800;color:var(--muted);white-space:nowrap}
 </style>
 </head>
 <body>
 
-
+<!-- ===== الشاشة الرئيسية ===== -->
 <header>
   <h1>كاشير المنفذ</h1>
-  <button class="iconbtn" id="btnLabels" title="ملصقات الباركود" style="font-size:13px;padding:0 10px">ملصقات</button>
-  <button class="iconbtn" id="btnReload" title="تحديث">⟳</button>
-  <button class="iconbtn" id="btnSettings" title="الإعدادات">⚙</button>
+  <span class="hsub" id="hsub"></span>
 </header>
 
-
-<div id="shiftbar" class="warn">
-  <div class="sinfo" id="shiftInfo"></div>
-  <button class="btn sec sm" id="btnReturn">↩ مرتجع</button>
-  <button class="btn sm" id="btnShift">فتح شيفت</button>
+<div class="tools">
+  <button class="btn out sm" id="btnReturn">مرتجع</button>
+  <button class="btn out sm" id="btnShift">فتح شيفت</button>
+  <button class="btn sec sm" id="btnMore">المزيد</button>
 </div>
-
 
 <div class="bar">
-  <input id="search" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو اكتب الباركود…">
-  <button class="btn" id="btnScan">مسح</button>
+  <input id="search" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم">
+  <button class="btn" id="btnScan">مسح الباركود</button>
 </div>
-
 
 <div id="status"></div>
 <div id="list"><div class="empty">جاري التحميل…</div></div>
 
-
 <div id="cartbar">
   <div class="sum"><b id="cbTotal">0</b><span id="cbCount">السلة فارغة</span></div>
-  <button class="btn" id="btnCart" disabled>عرض السلة</button>
+  <button class="btn" id="btnCart" disabled>افتح السلة</button>
 </div>
 
 
-<!-- السلة -->
-<div class="overlay" id="cartView">
+<!-- ===== شاشة الكمية ===== -->
+<div class="overlay" id="qtyView">
   <header>
-    <button class="iconbtn" id="cartBack">→</button>
-    <h1>سلة البيع</h1>
-    <button class="iconbtn" id="cartClear" title="تفريغ السلة" style="font-size:13px;padding:0 10px">تفريغ</button>
+    <button class="iconbtn" id="qBack">رجوع</button>
+    <h1 id="qTitle">الكمية</h1>
   </header>
-  <div class="body" id="cartBody"></div>
-  <div class="foot">
-    <div id="cartMsg"></div>
-    <div class="total"><span>إجمالي الفاتورة</span><span id="cartTotal">0</span></div>
-    <button class="btn ok" style="width:100%" id="btnSubmit">تسجيل البيع</button>
+  <div class="qwrap">
+    <div class="qname" id="qName"></div>
+    <div class="qprice" id="qPrice"></div>
+    <div class="qbig" id="qBig">1</div>
+    <div class="qctl">
+      <button class="qb solid" id="qPlus">+</button>
+      <button class="qb" id="qMinus">−</button>
+    </div>
+    <div class="qlabel">اضغط + أو − لحد ما العدد يبقى صح</div>
+    <div class="discbox">
+      <label for="qDisc">خصم (جنيه)</label>
+      <input id="qDisc" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+      <span class="dhint" id="qDiscHint"></span>
+    </div>
+    <div class="qnet" id="qNet">0 جنيه</div>
+    <div class="qmsg" id="qMsg"></div>
+    <button class="btn ok big" id="qOk">أضف للسلة</button>
+    <button class="btn out big" id="qDel" style="display:none">حذف الصنف من السلة</button>
   </div>
 </div>
 
 
-<!-- المسح -->
+<!-- ===== سلة البيع ===== -->
+<div class="overlay" id="cartView">
+  <header>
+    <button class="iconbtn" id="cartBack">رجوع للبيع</button>
+    <h1>سلة البيع</h1>
+    <span class="hsub" id="cartCount"></span>
+  </header>
+  <div class="body" id="cartBody"></div>
+  <div class="foot">
+    <div id="cartMsg"></div>
+    <div class="total"><span>الإجمالي</span><span id="cartTotal">0</span></div>
+    <div class="dsum" id="cartDisc"></div>
+    <button class="btn ok big" id="btnSubmit">تم البيع</button>
+  </div>
+</div>
+
+
+<!-- ===== إدخال الوزن ===== -->
+<div class="overlay" id="weigh">
+  <header>
+    <button class="iconbtn" id="wClose">رجوع</button>
+    <h1>إدخال الوزن</h1>
+  </header>
+  <div class="qwrap">
+    <div class="qname" id="wName"></div>
+    <div class="qprice" id="wPrice"></div>
+    <div class="qprice" id="wInfo"></div>
+    <input id="wInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0.000"
+           style="width:100%;height:130px;border:2px solid #c8d2dc;border-radius:18px;text-align:center;
+                  font-size:64px;font-weight:900;color:#0b4a86;direction:ltr;font-family:inherit;background:#fff">
+    <div class="qctl">
+      <button class="qb solid" id="wPlus">+</button>
+      <button class="qb" id="wMinus">−</button>
+    </div>
+    <div class="qlabel" id="wLabel">الوزن (كجم)</div>
+    <div class="qnet"><span id="wTotal">—</span></div>
+    <div class="qmsg" id="wMsg"></div>
+    <button class="btn ok big" id="wOk">إضافة للسلة</button>
+  </div>
+</div>
+
+
+<!-- ===== مسح الباركود ===== -->
 <div class="overlay" id="scan">
   <header>
-    <button class="iconbtn" id="scanClose">✕</button>
+    <button class="iconbtn" id="scanClose">إغلاق</button>
     <h1>مسح الباركود</h1>
   </header>
   <div class="vwrap">
@@ -169,34 +341,73 @@
     <div class="guide"></div>
     <div class="last" id="scanLast">وجّه الكاميرا نحو الباركود</div>
   </div>
-  <div class="foot"><button class="btn sec" style="width:100%" id="scanDone">تم — العودة للسلة</button></div>
+  <div class="foot"><button class="btn sec big" id="scanDone">تم — العودة للسلة</button></div>
 </div>
 
 
-<!-- إدخال الوزن -->
-<div class="overlay" id="weigh">
+<!-- ===== المرتجعات ===== -->
+<div class="overlay" id="retView">
   <header>
-    <button class="iconbtn" id="wClose">✕</button>
-    <h1>إدخال الوزن</h1>
+    <button class="iconbtn" id="rtBack">رجوع</button>
+    <h1>مرتجع</h1>
   </header>
-  <div class="body">
-    <div class="line"><div class="top"><span id="wName"></span><span id="wPrice"></span></div><div class="sub" id="wInfo"></div></div>
-    <div class="field">
-      <label for="wInput" id="wLabel">الوزن (كجم)</label>
-      <input id="wInput" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1.250">
-    </div>
-    <div class="total"><span>إجمالي السطر</span><span id="wTotal">—</span></div>
-    <div id="wMsg"></div>
-    <p class="hint">اكتب الوزن بالكيلوجرام، ويمكن استخدام كسور حتى 3 أرقام (1.250 = كيلو و250 جرام).</p>
+  <div class="body" id="rtBody"></div>
+  <div class="foot" id="rtFoot" style="display:none">
+    <div id="rtMsg"></div>
+    <div class="total"><span>إجمالي المرتجع</span><span id="rtTotal">0</span></div>
+    <button class="btn ok big" id="rtOk">تسجيل المرتجع</button>
   </div>
-  <div class="foot"><button class="btn ok" style="width:100%" id="wOk">إضافة للسلة</button></div>
 </div>
 
 
-<!-- فتح شيفت -->
+<!-- ===== مرتجع بالمنتج ===== -->
+<div class="overlay" id="retProd">
+  <header>
+    <button class="iconbtn" id="rpBack">رجوع</button>
+    <h1 id="rpTitle">مرتجع بالمنتج</h1>
+  </header>
+  <div class="body" id="rpBody"></div>
+  <div class="qwrap" id="rpQty" style="display:none">
+    <div class="qname" id="rpName"></div>
+    <div class="qprice" id="rpInfo"></div>
+    <div class="qbig" id="rpBig">1</div>
+    <input class="qbig wq" id="rpW" type="text" inputmode="decimal" autocomplete="off" placeholder="0" style="display:none">
+    <div class="qctl" id="rpCtl">
+      <button class="qb solid" id="rpPlus">+</button>
+      <button class="qb" id="rpMinus">−</button>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="rpUnit">سعر الوحدة</label>
+        <input id="rpUnit" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="rpRefund">المبلغ المردود</label>
+        <input id="rpRefund" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
+    <div class="qlabel" id="rpRefundHint" style="margin-top:-4px"></div>
+    <div class="seg3">
+      <span class="sl">الصنف هيروح فين؟</span>
+      <div class="seg2" id="rpDisp" style="flex:1;margin-top:0">
+        <button data-disp="مخزون" class="on">مخزون</button>
+        <button data-disp="تالف">تالف</button>
+      </div>
+    </div>
+    <div class="field" style="width:100%">
+      <input id="rpReason" type="text" autocomplete="off" placeholder="سبب المرتجع (اختياري)">
+    </div>
+    <div class="qnet" id="rpNet">0 جنيه</div>
+    <div class="qmsg" id="rpMsg2"></div>
+    <button class="btn ok big" id="rpGo">تسجيل المرتجع</button>
+  </div>
+</div>
+
+
+<!-- ===== فتح شيفت ===== -->
 <div class="overlay" id="shOpen">
   <header>
-    <button class="iconbtn" id="soBack">→</button>
+    <button class="iconbtn" id="soBack">رجوع</button>
     <h1>فتح شيفت</h1>
   </header>
   <div class="body">
@@ -206,47 +417,31 @@
       <datalist id="names"></datalist>
     </div>
     <div class="field">
-      <label for="soCash">المبلغ الموجود بالدرج الآن (اختياري)</label>
+      <label for="soCash">بداية الدرج (اختياري)</label>
       <input id="soCash" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 200">
     </div>
-    <p class="hint">كل فاتورة ومرتجع بيتسجلوا على الشيفت المفتوح واسمك.</p>
     <div id="soMsg"></div>
-    <button class="btn sec" style="width:100%;display:none" id="soForce"></button>
+    <button class="btn sec big" style="display:none" id="soForce"></button>
   </div>
-  <div class="foot"><button class="btn ok" style="width:100%" id="soOk">فتح الشيفت</button></div>
+  <div class="foot"><button class="btn ok big" id="soOk">فتح الشيفت</button></div>
 </div>
 
 
-<!-- إغلاق شيفت -->
+<!-- ===== إغلاق شيفت ===== -->
 <div class="overlay" id="shClose">
   <header>
-    <button class="iconbtn" id="scBack">→</button>
+    <button class="iconbtn" id="scBack">رجوع</button>
     <h1>إغلاق الشيفت</h1>
   </header>
   <div class="body" id="scBody"></div>
-  <div class="foot" id="scFoot" style="display:none"><button class="btn ok" style="width:100%" id="scOk">إغلاق الشيفت</button></div>
+  <div class="foot" id="scFoot" style="display:none"><button class="btn ok big" id="scOk">إغلاق الشيفت</button></div>
 </div>
 
 
-<!-- المرتجعات -->
-<div class="overlay" id="retView">
-  <header>
-    <button class="iconbtn" id="rtBack">→</button>
-    <h1>مرتجع</h1>
-  </header>
-  <div class="body" id="rtBody"></div>
-  <div class="foot" id="rtFoot" style="display:none">
-    <div id="rtMsg"></div>
-    <div class="total"><span>إجمالي المرتجع</span><span id="rtTotal">0</span></div>
-    <button class="btn ok" style="width:100%" id="rtOk">تسجيل المرتجع</button>
-  </div>
-</div>
-
-
-<!-- الإقفال الشهري -->
+<!-- ===== الإقفال الشهري ===== -->
 <div class="overlay" id="monView">
   <header>
-    <button class="iconbtn" id="moBack">→</button>
+    <button class="iconbtn" id="moBack">رجوع</button>
     <h1>إقفال شهري</h1>
   </header>
   <div class="body" id="moBody">
@@ -271,16 +466,16 @@
     <label class="checkrow" id="moEarlyWrap" style="display:none"><input type="checkbox" id="moEarly"> أؤكد إقفال الشهر قبل انتهائه — والبيع هيقف لحد أول الشهر الجاي</label>
   </div>
   <div class="foot">
-    <button class="btn sec" style="width:100%;margin-bottom:8px" id="moPrev">معاينة أرقام الشهر</button>
-    <button class="btn ok" style="width:100%;display:none" id="moOk">تأكيد الإقفال الشهري</button>
+    <button class="btn sec big" style="margin-bottom:10px" id="moPrev">معاينة أرقام الشهر</button>
+    <button class="btn ok big" style="display:none" id="moOk">تأكيد الإقفال الشهري</button>
   </div>
 </div>
 
 
-<!-- الإعدادات -->
+<!-- ===== الإعدادات ===== -->
 <div class="overlay" id="settings">
   <header>
-    <button class="iconbtn" id="setBack">→</button>
+    <button class="iconbtn" id="setBack">رجوع</button>
     <h1>الإعدادات</h1>
   </header>
   <div class="body">
@@ -294,31 +489,46 @@
     </div>
     <p class="hint">يُحفظ الرابط والرمز على هذا الجهاز فقط. الرمز هو نفس قيمة PIN المكتوبة في ملف Code.gs.</p>
     <div id="setMsg"></div>
-    <button class="btn sec" style="width:100%;margin-top:14px" id="btnMonth">إقفال شهري (للمدير)</button>
   </div>
   <div class="foot">
-    <button class="btn" style="width:100%" id="setSave">حفظ واختبار الاتصال</button>
+    <button class="btn ok big" id="setSave">حفظ واختبار الاتصال</button>
   </div>
 </div>
 
 
-<!-- نجاح البيع -->
-<div class="overlay" id="doneView">
+<!-- ===== المزيد ===== -->
+<div class="overlay" id="more">
+  <header>
+    <button class="iconbtn" id="moreBack">رجوع</button>
+    <h1>المزيد</h1>
+  </header>
   <div class="body">
-    <div class="done">
-      <div class="big">✓</div>
-      <h2>تم تسجيل البيع</h2>
-      <p>رقم الفاتورة: <b id="doneId"></b></p>
-      <p>الإجمالي: <b id="doneTotal"></b></p>
-      <p class="hint" id="doneNote"></p>
+    <button class="btn out big" style="margin-bottom:12px" id="btnReload">تحديث الأرصدة</button>
+    <button class="btn out big" style="margin-bottom:12px" id="btnLabels">ملصقات الباركود</button>
+    <button class="btn out big" style="margin-bottom:12px" id="btnMonth">الإقفال الشهري</button>
+    <button class="btn out big" id="btnSettings">الإعدادات</button>
+  </div>
+</div>
+
+
+<!-- ===== تم البيع ===== -->
+<div class="overlay" id="doneView">
+  <div class="donewrap">
+    <div class="check">✓</div>
+    <h2>تم البيع</h2>
+    <div class="amount" id="doneTotal">0</div>
+    <div class="unit">جنيه</div>
+    <div class="meta">فاتورة رقم <b id="doneId"></b></div>
+    <div class="meta" id="doneNote"></div>
+    <div class="acts">
+      <button class="btn ok big" id="doneNew">بيع جديد</button>
+      <button class="btn out big" id="doneReturn">تراجع عن البيع</button>
     </div>
   </div>
-  <div class="foot"><button class="btn ok" style="width:100%" id="doneNew">بيع جديد</button></div>
 </div>
 
 
 <div id="toast"></div>
-
 
 <script>
 (function(){
@@ -337,6 +547,8 @@ let busy = false;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n => Number(n).toLocaleString('en', {maximumFractionDigits:2});
+const money = n => r2(n).toFixed(2);
+const n2 = n => { const x = r2(n); return x % 1 === 0 ? String(x) : x.toFixed(2); };
 const norm = s => String(s == null ? '' : s).toLowerCase()
   .replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
   .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).trim();
@@ -417,11 +629,11 @@ function renderList(){
   }
   $('list').innerHTML = list.map(p => {
     const out = p.balance <= 0;
-    return '<button class="p' + (out ? ' out' : '') + '" data-id="' + esc(p.id) + '">' +
-      '<div class="info"><div class="nm">' + esc(p.name) + '</div>' +
-      '<div class="mt">' + (p.byWeight ? 'بالوزن<span class="tag">كجم</span>' : esc(p.size) + ' ' + esc(p.unit)) + ' · ' + esc(p.supplier) + '</div>' +
-      '<div class="bl">' + (out ? 'نفد المخزون' : 'المتاح: ' + (p.byWeight ? qf(p.balance) + ' كجم' : num(p.balance))) + '</div></div>' +
-      '<div class="pr">' + num(p.price) + (p.byWeight ? '<small style="font-size:12px;color:var(--muted)"> / كجم</small>' : '') + '</div></button>';
+    const mt = esc(p.supplier) + ' · ' +
+      (out ? 'نفد المخزون' : 'المتاح ' + (p.byWeight ? qf(p.balance) + ' كجم' : num(p.balance)));
+    return '<button class="row' + (out ? ' out' : '') + '" data-id="' + esc(p.id) + '">' +
+      '<div class="rinfo"><div class="nm">' + esc(p.name) + '</div><div class="mt">' + mt + '</div></div>' +
+      '<div class="pr">' + num(p.price) + (p.byWeight ? '<small> /كجم</small>' : '') + '</div></button>';
   }).join('');
 }
 
@@ -445,13 +657,6 @@ function clampDisc(id){
   if (!g){ delete disc[id]; return; }
   if (disc[id] > g) disc[id] = g;
 }
-function drowHtml(id){
-  const d = lineDisc(id), g = lineGross(id);
-  return '<div class="drow"><label>خصم (جنيه) <input class="din" type="text" inputmode="decimal" autocomplete="off" value="' + (d ? String(d) : '') + '" placeholder="0"></label>' +
-    '<span class="dnet">' + (d ? 'قبل الخصم ' + num(g) : '') + '</span></div>';
-}
-
-
 function fixCartToStock(){
   let changed = false;
   Object.keys(cart).forEach(id => {
@@ -468,12 +673,13 @@ function fixCartToStock(){
 }
 
 
-function addToCart(p, qty){
+function addToCart(p, qty, ask){
   qty = qty || 1;
   if (!shift){ toast(notUpgraded ? 'الشيت يحتاج ترقية أولًا' : 'افتح شيفتًا أولًا', true); if (!notUpgraded) openShiftOpen(); return false; }
   const cur = cart[p.id] || 0;
   if (p.balance <= 0){ toast('«' + p.name + '» نفد من المخزون', true); return false; }
   if (p.byWeight){ openWeight(p, 'add'); return 'weigh'; }
+  if (ask){ openQty(p.id, 'add'); return 'ask'; }
   if (cur + qty > p.balance){ toast('المتاح من «' + p.name + '» ' + num(p.balance) + ' فقط', true); return false; }
   cart[p.id] = cur + qty; touch();
   return true;
@@ -487,10 +693,19 @@ function cartTotals(){
 }
 
 
+function totalDisc(){
+  let d = 0;
+  Object.keys(cart).forEach(id => { d += lineDisc(id); });
+  return r2(d);
+}
+
+
 function renderCartBar(){
-  const t = cartTotals();
-  $('cbTotal').textContent = num(t.total);
-  $('cbCount').textContent = t.lines ? (t.lines + ' صنف' + (t.n ? ' · ' + num(t.n) + ' قطعة' : '') + (t.w ? ' · ' + qf(t.w) + ' كجم' : '')) : 'السلة فارغة';
+  const t = cartTotals(), parts = [];
+  if (t.n) parts.push(t.n + ' قطعة');
+  if (t.w) parts.push(qf(t.w) + ' كجم');
+  $('cbTotal').textContent = money(t.total);
+  $('cbCount').textContent = t.lines ? (t.lines + ' أصناف' + (parts.length ? ' · ' + parts.join(' · ') : '')) : 'السلة فارغة';
   $('btnCart').disabled = !t.lines;
 }
 
@@ -498,28 +713,24 @@ function renderCartBar(){
 function renderCart(){
   const ids = Object.keys(cart);
   if (!ids.length){
-    $('cartBody').innerHTML = '<div class="empty">السلة فارغة</div>';
+    $('cartBody').innerHTML = '<div class="empty">السلة فاضية<br><span style="font-size:19px">ارجع للبيع واختار صنف</span></div>';
   } else {
     $('cartBody').innerHTML = ids.map(id => {
       const p = byId[id]; if (!p) return '';
-      if (p.byWeight){
-        return '<div class="line" data-id="' + esc(id) + '">' +
-          '<div class="top"><span>' + esc(p.name) + '<span class="tag">بالوزن</span></span><span>' + num(p.price) + ' / كجم</span></div>' +
-          '<div class="sub">' + esc(p.supplier) + ' · المتاح ' + qf(p.balance) + ' كجم</div>' +
-          '<div class="ctl"><span class="wv">' + qf(cart[id]) + ' كجم</span>' +
-          '<button class="wb" data-act="wadd">+ وزن</button><button class="wb" data-act="wset">تعديل</button>' +
-          '<button class="rm" data-act="rm">حذف</button><span class="lt">' + num(lineNet(id)) + '</span></div>' +
-          drowHtml(id) + '</div>';
-      }
+      const d = lineDisc(id);
+      const sub = (p.byWeight ? qf(cart[id]) + ' كجم × ' + num(p.price) : cart[id] + ' × ' + num(p.price)) +
+        (d ? ' − خصم ' + num(d) : '');
       return '<div class="line" data-id="' + esc(id) + '">' +
-        '<div class="top"><span>' + esc(p.name) + '</span><span>' + num(p.price) + '</span></div>' +
-        '<div class="sub">' + esc(p.size) + ' ' + esc(p.unit) + ' · ' + esc(p.supplier) + ' · المتاح ' + num(p.balance) + '</div>' +
-        '<div class="ctl"><div class="q"><button data-act="dec">−</button><span>' + cart[id] + '</span><button data-act="inc">+</button></div>' +
-        '<button class="rm" data-act="rm">حذف</button><span class="lt">' + num(lineNet(id)) + '</span></div>' +
-        drowHtml(id) + '</div>';
-    }).join('');
+        '<div class="nm">' + esc(p.name) + '</div>' +
+        '<div class="sub">' + sub + '</div>' +
+        '<div class="mid"><button class="btn sec edit" data-act="edit">تعديل</button>' +
+        '<span class="lt">' + n2(lineNet(id)) + '</span></div></div>';
+    }).join('') + '<button class="btn out big clr" data-act="clear">تفريغ السلة</button>';
   }
-  $('cartTotal').textContent = num(cartTotals().total);
+  const t = cartTotals(), dsum = totalDisc();
+  $('cartCount').textContent = t.lines ? t.lines + ' أصناف' : '';
+  $('cartTotal').textContent = money(t.total);
+  $('cartDisc').textContent = dsum ? 'الخصم في السلة ' + num(dsum) + ' جنيه' : '';
   $('btnSubmit').disabled = !ids.length || busy;
 }
 
@@ -546,9 +757,10 @@ async function submitSale(){
     if (r.ok){
       // تحديث الأرصدة محليًا ثم إنهاء
       Object.keys(r.balances || {}).forEach(id => { if (byId[id]) byId[id].balance = r.balances[id]; });
+      const cnt = Object.keys(cart).length;
       cart = {}; disc = {}; reqId = null; saveCart();
-      $('doneId').textContent = r.saleId; $('doneTotal').textContent = num(r.total);
-      $('doneNote').textContent = r.duplicate ? 'هذه الفاتورة كانت مسجلة بالفعل ولم تُكرَّر.' : '';
+      $('doneId').textContent = r.saleId; $('doneTotal').textContent = money(r.total);
+      $('doneNote').textContent = r.duplicate ? 'هذه الفاتورة كانت مسجلة بالفعل ولم تُكرَّر.' : (cnt + ' أصناف · الشيفت: ' + (shift ? shift.cashier : ''));
       hide('cartView'); show('doneView');
       renderList(); renderCartBar();
       loadProducts(true);
@@ -580,9 +792,9 @@ $('search').addEventListener('keydown', e => {
   if (found.length === 1){ if (addToCart(found[0]) === true) toast('أُضيف: ' + found[0].name); $('search').value = ''; renderList(); }
 });
 $('list').addEventListener('click', e => {
-  const b = e.target.closest('.p'); if (!b) return;
+  const b = e.target.closest('.row'); if (!b) return;
   const p = byId[b.dataset.id]; if (!p) return;
-  if (addToCart(p) === true) toast('أُضيف: ' + p.name);
+  addToCart(p, 1, true);
 });
 
 
@@ -631,44 +843,19 @@ $('wClose').addEventListener('click', () => hide('weigh'));
 /* ===== أحداث السلة ===== */
 $('btnCart').addEventListener('click', openCart);
 $('cartBack').addEventListener('click', () => hide('cartView'));
-$('cartClear').addEventListener('click', () => { if (Object.keys(cart).length && confirm('تفريغ السلة؟')){ cart = {}; disc = {}; touch(); } });
 $('btnSubmit').addEventListener('click', submitSale);
 $('cartBody').addEventListener('click', e => {
   const btn = e.target.closest('button'); if (!btn) return;
+  const act = btn.dataset.act;
+  if (act === 'clear'){
+    if (Object.keys(cart).length && confirm('تفريغ السلة كلها؟')){ cart = {}; disc = {}; touch(); }
+    return;
+  }
   const line = btn.closest('.line'); if (!line) return;
   const id = line.dataset.id, p = byId[id]; if (!p) return;
-  const act = btn.dataset.act;
-  if (act === 'inc'){ if (cart[id] + 1 > p.balance) toast('المتاح من «' + p.name + '» ' + num(p.balance) + ' فقط', true); else { cart[id]++; clampDisc(id); touch(); } }
-  if (act === 'dec'){ cart[id]--; if (cart[id] < 1){ delete cart[id]; delete disc[id]; } else clampDisc(id); touch(); }
-  if (act === 'rm'){ delete cart[id]; delete disc[id]; touch(); }
-  if (act === 'wadd') openWeight(p, 'add');
-  if (act === 'wset') openWeight(p, 'set');
-});
-// خصم السطر: أرقام صحيحة أو كسور لحد 2 خانة، وما ينفعش يعدّي إجمالي السطر
-$('cartBody').addEventListener('input', e => {
-  if (!e.target.classList.contains('din')) return;
-  const row = e.target.closest('.line'); if (!row) return;
-  const id = row.dataset.id, p = byId[id]; if (!p) return;
-  const raw = normNum(e.target.value);
-  if (raw === ''){ delete disc[id]; e.target.classList.remove('bad'); }
-  else if (!/^\d+(\.\d{1,2})?$/.test(raw) || Number(raw) > lineGross(id)){ e.target.classList.add('bad'); return; }
-  else { disc[id] = r2(Number(raw)); e.target.classList.remove('bad'); }
-  reqId = null; saveCart();
-  const lt = row.querySelector('.lt'); if (lt) lt.textContent = num(lineNet(id));
-  const dn = row.querySelector('.dnet'); if (dn) dn.textContent = disc[id] ? 'قبل الخصم ' + num(lineGross(id)) : '';
-  renderCartBar();
-  $('cartTotal').textContent = num(cartTotals().total);
-});
-$('cartBody').addEventListener('change', e => {
-  if (!e.target.classList.contains('din')) return;
-  const row = e.target.closest('.line'); if (!row) return;
-  const id = row.dataset.id;
-  e.target.classList.remove('bad');
-  e.target.value = disc[id] ? String(disc[id]) : '';
-  const lt = row.querySelector('.lt'); if (lt) lt.textContent = num(lineNet(id));
-  const dn = row.querySelector('.dnet'); if (dn) dn.textContent = disc[id] ? 'قبل الخصم ' + num(lineGross(id)) : '';
-  renderCartBar();
-  $('cartTotal').textContent = num(cartTotals().total);
+  if (act === 'edit'){
+    if (p.byWeight) openWeight(p, 'set'); else openQty(id, 'edit');
+  }
 });
 $('doneNew').addEventListener('click', () => { hide('doneView'); $('search').value = ''; renderList(); });
 $('btnLabels').addEventListener('click', () => {
@@ -790,21 +977,18 @@ function netErr(e){ return e && e.message === 'NO_URL' ? 'أدخل رابط ال
 
 
 function renderShiftBar(){
-  const bar = $('shiftbar'), info = $('shiftInfo'), b1 = $('btnShift'), b2 = $('btnReturn');
+  const sub = $('hsub'), b1 = $('btnShift'), b2 = $('btnReturn');
   if (notUpgraded){
-    bar.className = 'warn'; info.innerHTML = '<b>الشيت يحتاج ترقية</b><span>شغّل الدالة upgradeForShifts في Apps Script مرة واحدة</span>';
+    sub.textContent = 'الشيت يحتاج ترقية';
     b1.style.display = b2.style.display = 'none'; return;
   }
   b1.style.display = b2.style.display = '';
   if (shift){
-    bar.className = 'ok';
-    info.innerHTML = '<b>' + esc(shift.cashier) + '</b> · ' + esc(shift.id) + ' منذ ' + esc(hm(shift.openedAt)) +
-      '<span>مبيعات ' + num(shift.sales) + ' · مرتجعات ' + num(shift.returns) + '</span>';
-    b1.textContent = 'إغلاق الشيفت'; b2.disabled = false;
+    sub.textContent = shift.cashier + ' · الشيفت مفتوح';
+    b1.textContent = 'الشيفت'; b2.disabled = false;
   } else {
-    bar.className = 'warn';
-    info.innerHTML = '<b>لا يوجد شيفت مفتوح</b><span>' + (monthClosed ? 'الشهر الحالي مُقفل' : 'افتح شيفتًا لتبدأ البيع') + '</span>';
-    b1.textContent = 'فتح شيفت'; b2.disabled = true;
+    sub.textContent = monthClosed ? 'الشهر مُقفل' : 'الشيفت مقفول';
+    b1.textContent = 'الشيفت'; b2.disabled = true;
   }
 }
 $('btnShift').addEventListener('click', () => { shift ? openCloseShift() : openShiftOpen(); });
@@ -933,14 +1117,49 @@ function openReturn(){
   retInv = null; retQty = {}; retDisp = {}; retReq = null;
   $('rtFoot').style.display = 'none'; $('rtMsg').innerHTML = '';
   $('rtBody').innerHTML =
+    '<div class="pick">' +
+    '<button class="btn ok big" id="rtProd">مرتجع بالمنتج</button>' +
+    '<button class="btn sec big" id="rtInv">مرتجع بالفاتورة</button></div>' +
+    '<h3 class="rh">آخر المرتجعات</h3><div id="rtRecent"><div class="empty">جاري التحميل…</div></div>';
+  show('retView');
+  $('rtProd').addEventListener('click', () => { hide('retView'); openRetProd(); });
+  $('rtInv').addEventListener('click', retInvoiceHome);
+  loadRecentReturns();
+}
+function retInvoiceHome(){
+  retInv = null; retQty = {}; retDisp = {}; retReq = null;
+  $('rtFoot').style.display = 'none'; $('rtMsg').innerHTML = '';
+  $('rtBody').innerHTML =
     '<div class="field"><label for="rtId">رقم الفاتورة</label>' +
     '<input id="rtId" type="text" autocomplete="off" placeholder="مثال: S-0012" style="text-transform:uppercase"></div>' +
     '<button class="btn" style="width:100%;margin-bottom:12px" id="rtFind">بحث</button>' +
-    '<div id="rtErr"></div><h3 style="margin:8px 0">آخر الفواتير</h3><div id="rtRecent"><div class="empty">جاري التحميل…</div></div>';
-  show('retView');
+    '<div id="rtErr"></div><h3 class="rh">آخر الفواتير</h3><div id="rtRecent"><div class="empty">جاري التحميل…</div></div>' +
+    '<button class="btn sec" style="width:100%" id="rtPickBack">رجوع لاختيار نوع المرتجع</button>';
   $('rtFind').addEventListener('click', () => loadInvoice($('rtId').value));
   $('rtId').addEventListener('keydown', e => { if (e.key === 'Enter') loadInvoice($('rtId').value); });
+  $('rtPickBack').addEventListener('click', openReturn);
   loadRecent();
+}
+function retAt(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(String(s || ''));
+  if (!m) return s || '';
+  const h = Number(m[4]), ap = h < 12 ? 'ص' : 'م';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return m[3] + '/' + m[2] + ' · ' + h12 + ':' + m[5] + ' ' + ap;
+}
+
+async function loadRecentReturns(){
+  const box = $('rtRecent'); if (!box) return;
+  try{
+    const r = await api('returns');
+    if (!r.ok){ box.innerHTML = '<div class="msg bad">' + esc(r.message || 'خطأ') + '</div>'; return; }
+    const list = r.recent || [];
+    box.innerHTML = list.length ? list.map(v =>
+      '<div class="ret"><div class="ri"><div class="rn">' + esc(v.item || '—') + '</div>' +
+      '<div class="rs">' + esc(v.id) + ' · ' + (v.saleId ? 'فاتورة ' + esc(v.saleId) : 'بدون فاتورة') + ' · ' + esc(retAt(v.at)) + ' · ' + esc(v.cashier) + '</div></div>' +
+      '<div class="ra">' + num(v.amount) + '</div></div>').join('')
+      : '<div class="empty">لا توجد مرتجعات بعد</div>';
+  }catch(e){ box.innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
 }
 async function loadRecent(){
   try{
@@ -1055,6 +1274,193 @@ $('rtOk').addEventListener('click', async () => {
 $('btnReturn').addEventListener('click', openReturn);
 
 
+
+/* ===== المرتجع بالمنتج ===== */
+let rpData = null, rpById = {}, rpProd = null, rpQty = 0, rpDispVal = 'مخزون', rpReq = null, rpBusy = false, rpDefPrev = null;
+
+async function openRetProd(){
+  rpProd = null; rpQty = 0; rpDispVal = 'مخزون'; rpReq = null; rpBusy = false; rpDefPrev = null;
+  $('rpQty').style.display = 'none'; $('rpBody').style.display = '';
+  $('rpTitle').textContent = 'مرتجع بالمنتج';
+  $('rpBody').innerHTML = '<div class="empty">جاري التحميل…</div>';
+  show('retProd');
+  try{
+    const r = await api('return_home');
+    if (!r.ok){ $('rpBody').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر تحميل الأصناف') + '</div>'; return; }
+    rpData = r; rpById = {};
+    (r.products || []).forEach(p => { rpById[p.id] = p; });
+    renderRetList('');
+  }catch(e){ $('rpBody').innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
+}
+
+function retTitle(p){
+  const extra = (p.size && String(p.name).indexOf(String(p.size)) === -1) ? ' ' + p.size : '';
+  return p.name + extra + (p.unit ? ' ' + p.unit : '');
+}
+
+function retMatch(p, q){
+  if (!q) return true;
+  return matches({ name: p.name, supplier: p.supplier, size: p.size, unit: p.unit, barcode: p.barcode }, q);
+}
+
+function renderRetList(q){
+  const list = (rpData.products || []).filter(p => retMatch(p, q));
+  const sold = (rpData.products || []).filter(p => p.canReturn > 0).length;
+  $('rpBody').innerHTML =
+    '<div class="bar"><input id="rpSearch" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو الباركود" value="' + esc(q || '') + '"></div>' +
+    '<div class="rh" style="margin-top:12px">' + (q ? 'نتائج البحث' : sold + ' أصناف ليها مبيعات مسجلة') + '</div>' +
+    (list.length ? list.map(p => {
+      const out = rpData.enforceSold && p.canReturn <= 0;
+      const mt = out
+        ? (p.sold > 0 ? 'اتبيع ' + qf(p.sold) + ' ورجع بالكامل' : 'مفيش مبيعات مسجلة للصنف ده')
+        : 'المتاح للإرجاع ' + qf(p.canReturn) + (p.byWeight ? ' كجم' : '') + ' · اتباع ' + qf(p.sold);
+      return '<button class="row' + (out ? ' out' : '') + '" data-rp="' + esc(p.id) + '">' +
+        '<div class="rinfo"><div class="nm">' + esc(retTitle(p)) + '</div>' +
+        '<div class="mt">' + esc(mt) + '</div></div>' +
+        '<div class="pr">' + num(p.refundUnit) + (p.byWeight ? '<small> /كجم</small>' : '') + '</div></button>';
+    }).join('') : '<div class="empty">مفيش صنف بالاسم ده</div>');
+}
+
+$('rpBody').addEventListener('input', e => {
+  if (e.target.id !== 'rpSearch') return;
+  const q = e.target.value;
+  document.querySelectorAll('#rpBody .row[data-rp]').forEach(b => {
+    b.style.display = retMatch(rpById[b.dataset.rp], q) ? '' : 'none';
+  });
+});
+$('rpBody').addEventListener('click', e => {
+  const b = e.target.closest('.row[data-rp]'); if (!b) return;
+  const p = rpById[b.dataset.rp]; if (!p) return;
+  if (rpData.enforceSold && p.canReturn <= 0){ toast('الصنف ده مفيش منه مبيعات متبقية للإرجاع', true); return; }
+  openRetQty(p);
+});
+
+function openRetQty(p){
+  rpProd = p; rpDispVal = 'مخزون'; rpReq = null; rpBusy = false; rpDefPrev = null;
+  rpQty = p.byWeight ? 0 : 0;
+  $('rpBody').style.display = 'none'; $('rpQty').style.display = '';
+  $('rpTitle').textContent = 'مرتجع';
+  $('rpName').textContent = retTitle(p);
+  $('rpInfo').textContent = 'السعر الحالي ' + num(p.refundUnit) + (p.byWeight ? ' جنيه/كجم' : ' جنيه') +
+    ' · المتاح للإرجاع ' + qf(p.canReturn) + (p.byWeight ? ' كجم' : '');
+  $('rpBig').style.display = p.byWeight ? 'none' : '';
+  $('rpCtl').style.display = p.byWeight ? 'none' : '';
+  $('rpW').style.display = p.byWeight ? '' : 'none';
+  $('rpW').placeholder = p.byWeight ? 'كجم' : '0';
+  $('rpQty').scrollTop = 0;
+  $('rpW').value = '';
+  $('rpBig').textContent = '0';
+  $('rpUnit').value = money(p.refundUnit);
+  $('rpRefund').value = '';
+  $('rpReason').value = '';
+  $('rpMsg2').innerHTML = '';
+  $('rpDisp').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.disp === 'مخزون'));
+  if (p.byWeight){ $('rpW').focus(); } else { rpQty = 1; }
+  updRetQty();
+}
+
+function retQtyVal(){
+  if (!rpProd) return 0;
+  if (rpProd.byWeight){ const w = parseW($('rpW').value); return isNaN(w) ? 0 : w; }
+  return rpQty;
+}
+
+function retDefTotal(){
+  const u = parseMoney($('rpUnit').value);
+  const q = retQtyVal();
+  if (isNaN(u) || u === '' || !q) return 0;
+  return r2(u * q);
+}
+
+function updRetQty(from){
+  const p = rpProd; if (!p) return;
+  const q = retQtyVal();
+  if (!p.byWeight) $('rpBig').textContent = String(q);
+  const rf = $('rpRefund');
+  // الإجمالي = الكمية × سعر الوحدة. لو الكاشير كتب مبلغ نهائي بنفسه بيفضل زي ما هو،
+  // وأي تغيير في الكمية أو السعر بعد كده بيرجّع الحساب من جديد.
+  if (from !== 'total') rf.value = retDefTotal() ? money(retDefTotal()) : '';
+  const d = retDefTotal();
+  const v = parseMoney(rf.value);
+  const maxRef = r2(d * (rpData && rpData.maxFactor ? rpData.maxFactor : 2));
+  const qtyOk = q > 0 && (p.byWeight ? true : Number.isInteger(q)) && (!rpData.enforceSold || q <= p.canReturn + 1e-9);
+  const amtOk = !isNaN(v) && v !== '' && v >= 0 && v <= maxRef + 1e-9;
+  $('rpNet').textContent = (isNaN(v) || v === '') ? '—' : num(v) + ' جنيه';
+  const hintTxt = (q && (isNaN(v) || Math.abs((v || 0) - d) > 0.004))
+    ? 'المتوقع ' + num(d) + ' جنيه (' + qf(q) + (p.byWeight ? ' كجم' : '') + ' × ' + num(parseMoney($('rpUnit').value) || 0) + ')'
+    : '';
+  $('rpRefundHint').textContent = hintTxt;
+  $('rpRefundHint').style.display = hintTxt ? '' : 'none';
+  if (!qtyOk) $('rpMsg2').innerHTML = '<div class="msg bad">' +
+    (q > p.canReturn + 1e-9 && rpData.enforceSold ? 'المتاح للإرجاع ' + qf(p.canReturn) + (p.byWeight ? ' كجم' : '') + ' بس' : 'ادخل كمية أكبر من صفر') + '</div>';
+  else if (isNaN(v) && String(rf.value).trim() !== '') $('rpMsg2').innerHTML = '<div class="msg bad">المبلغ مش صح (أرقام بس، منزلتين عشريتين)</div>';
+  else if (v > maxRef + 1e-9) $('rpMsg2').innerHTML = '<div class="msg bad">المبلغ أكبر من المتوقع — أقصى حاجة ' + num(maxRef) + ' جنيه</div>';
+  else $('rpMsg2').innerHTML = '';
+  $('rpGo').disabled = rpBusy || !qtyOk || !amtOk;
+  $('rpGo').textContent = 'تسجيل المرتجع' + (amtOk ? ' · ' + num(v) : '');
+}
+
+$('rpPlus').addEventListener('click', () => {
+  if (!rpProd || rpProd.byWeight) return;
+  rpQty = Math.min(rpQty + 1, rpData.enforceSold ? rpProd.canReturn : 9999);
+  updRetQty();
+});
+$('rpMinus').addEventListener('click', () => { if (!rpProd || rpProd.byWeight) return; rpQty = Math.max(1, rpQty - 1); updRetQty(); });
+$('rpW').addEventListener('input', () => updRetQty());
+$('rpUnit').addEventListener('input', () => updRetQty());
+$('rpRefund').addEventListener('input', () => updRetQty('total'));
+$('rpDisp').addEventListener('click', e => {
+  const b = e.target.closest('button[data-disp]'); if (!b) return;
+  rpDispVal = b.dataset.disp;
+  $('rpDisp').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+});
+$('rpBack').addEventListener('click', () => {
+  if ($('rpQty').style.display !== 'none' && rpProd){
+    rpProd = null; $('rpQty').style.display = 'none'; $('rpBody').style.display = '';
+    $('rpTitle').textContent = 'مرتجع بالمنتج';
+    return;
+  }
+  hide('retProd'); openReturn();
+});
+
+$('rpGo').addEventListener('click', async () => {
+  if (rpBusy || !rpProd) return;
+  const q = retQtyVal(), v = parseMoney($('rpRefund').value);
+  if (!q || isNaN(v) || v === '') return;
+  rpBusy = true; $('rpGo').disabled = true; $('rpMsg2').innerHTML = '';
+  if (!rpReq) rpReq = uid();
+  try{
+    const u = parseMoney($('rpUnit').value);
+    const r = await api('return_product', { requestId: rpReq, productId: rpProd.id, qty: q, refund: v, unitPrice: (isNaN(u) || u === '') ? undefined : u, disposition: rpDispVal, reason: $('rpReason').value });
+    if (r.ok){ retProdDone(r); }
+    else {
+      $('rpMsg2').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر تسجيل المرتجع') + '</div>';
+      if (r.error === 'NO_SHIFT'){ shift = null; renderShiftBar(); }
+    }
+  }catch(e){
+    $('rpMsg2').innerHTML = '<div class="msg warn">تعذر التأكد من وصول الطلب. اضغط «تسجيل المرتجع» مرة أخرى — النظام يمنع التكرار.</div>';
+  }finally{ rpBusy = false; updRetQty(); }
+});
+
+function retProdDone(r){
+  rpProd = null;
+  $('rpQty').style.display = 'none';
+  $('rpBody').style.display = '';
+  $('rpTitle').textContent = 'تم المرتجع';
+  $('rpBody').innerHTML =
+    '<div class="donewrap"><div class="check">✓</div><h2>تم تسجيل المرتجع</h2>' +
+    '<div class="amount">' + money(r.total) + '</div><div class="unit">جنيه</div>' +
+    '<div class="meta">مرتجع رقم <b>' + esc(r.returnId) + '</b><br>' + esc(r.name || '') +
+    '<br>' + qf(r.qty) + (r.byWeight ? ' كجم' : ' قطعة') + ' · ' +
+    (r.disposition === 'تالف' ? 'اتسجل تالف — مش هيرجع للمخزون' : 'رجع للمخزون') +
+    (r.duplicate ? '<br>المرتجع ده كان مسجل قبل كده ولم يتكرر' : '') + '</div></div>' +
+    '<div style="padding:0 18px 18px"><button class="btn ok big" id="rpAgain">مرتجع تاني</button>' +
+    '<button class="btn sec big" id="rpClose" style="margin-top:12px">رجوع للبيع</button></div>';
+  $('rpAgain').addEventListener('click', () => openRetProd());
+  $('rpClose').addEventListener('click', () => { hide('retProd'); loadProducts(true); });
+  loadProducts(true);
+}
+
 /* ===== الإقفال الشهري ===== */
 let moReady = false;
 function openMonth(){
@@ -1116,6 +1522,87 @@ $('moOk').addEventListener('click', async () => {
   }catch(e){ $('moMsg').innerHTML = '<div class="msg warn">' + netErr(e) + ' (راجع ورقة الإقفال الشهري قبل إعادة المحاولة).</div>'; }
   finally{ $('moOk').disabled = false; }
 });
+
+
+/* ===== شاشة الكمية (خطوة واحدة) ===== */
+let qPid = null, qMode = 'add', qQty = 1;
+function qDiscVal(){
+  const raw = normNum($('qDisc').value);
+  if (raw === '') return 0;
+  if (!/^\d+(\.\d{1,2})?$/.test(raw)) return NaN;
+  return Number(raw);
+}
+function openQty(id, mode){
+  const p = byId[id]; if (!p) return;
+  qPid = id; qMode = mode || 'add';
+  qQty = qMode === 'edit' ? Math.max(1, cart[id] || 1) : 1;
+  $('qTitle').textContent = qMode === 'edit' ? 'تعديل الصنف' : 'الكمية';
+  $('qName').textContent = p.name;
+  $('qPrice').textContent = 'السعر ' + num(p.price) + ' جنيه · المتاح ' + num(p.balance);
+  $('qDisc').value = disc[id] ? String(disc[id]) : '';
+  $('qDisc').classList.remove('bad');
+  $('qDel').style.display = qMode === 'edit' ? '' : 'none';
+  $('qMsg').innerHTML = '';
+  updQty(); show('qtyView');
+}
+function updQty(){
+  const p = byId[qPid]; if (!p) return;
+  if (qQty < 1) qQty = 1;
+  if (qQty > p.balance) qQty = p.balance;
+  $('qBig').textContent = qQty;
+  const g = r2(qQty * p.price);
+  const d = qDiscVal();
+  const bad = isNaN(d) || d > g;
+  $('qDisc').classList.toggle('bad', bad && $('qDisc').value.trim() !== '');
+  $('qDiscHint').textContent = isNaN(d) ? 'رقم غلط' : (d > g ? 'أقصى خصم ' + num(g) : '');
+  const net = r2(g - (isNaN(d) ? 0 : Math.min(d, g)));
+  $('qNet').textContent = money(net) + ' جنيه';
+  $('qOk').textContent = (qMode === 'edit' ? 'حفظ التعديل · ' : 'أضف للسلة · ') + money(net);
+  $('qOk').disabled = bad;
+}
+function confirmQty(){
+  const p = byId[qPid]; if (!p) return;
+  const d = qDiscVal(), g = r2(qQty * p.price);
+  if (isNaN(d)){ $('qMsg').innerHTML = '<div class="msg bad">الخصم لازم يكون رقم، وبحد أقصى رقمين بعد الفاصلة.</div>'; return; }
+  if (d > g){ $('qMsg').innerHTML = '<div class="msg bad">الخصم أكبر من قيمة الصنف (' + num(g) + ' جنيه).</div>'; return; }
+  cart[qPid] = qQty;
+  if (d > 0) disc[qPid] = r2(d); else delete disc[qPid];
+  const wasEdit = qMode === 'edit';
+  hide('qtyView');
+  touch();
+  if (!wasEdit) openCart();
+}
+$('qPlus').addEventListener('click', () => { qQty++; updQty(); });
+$('qMinus').addEventListener('click', () => { qQty--; updQty(); });
+$('qDisc').addEventListener('input', updQty);
+$('qDisc').addEventListener('change', updQty);
+$('qOk').addEventListener('click', confirmQty);
+$('qBack').addEventListener('click', () => hide('qtyView'));
+$('qDel').addEventListener('click', () => {
+  const p = byId[qPid];
+  if (!confirm('حذف «' + (p ? p.name : '') + '» من السلة؟')) return;
+  delete cart[qPid]; delete disc[qPid];
+  hide('qtyView'); touch();
+});
+
+
+/* ===== الوزن: أزرار ± نصف كيلو ===== */
+function bumpW(delta){
+  const cur = parseW($('wInput').value);
+  let v = r3((isNaN(cur) ? 0 : cur) + delta);
+  if (v < 0) v = 0;
+  $('wInput').value = String(v);
+  updWTotal();
+}
+$('wPlus').addEventListener('click', () => bumpW(0.5));
+$('wMinus').addEventListener('click', () => bumpW(-0.5));
+
+
+/* ===== المزيد + مرتجع من شاشة التمام ===== */
+$('btnMore').addEventListener('click', () => show('more'));
+$('moreBack').addEventListener('click', () => hide('more'));
+['btnReload', 'btnLabels', 'btnMonth', 'btnSettings'].forEach(id => $(id).addEventListener('click', () => hide('more')));
+$('doneReturn').addEventListener('click', () => { hide('doneView'); openReturn(); });
 
 
 /* ===== بدء التشغيل ===== */
