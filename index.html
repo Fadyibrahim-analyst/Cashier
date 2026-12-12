@@ -160,7 +160,9 @@
   .field textarea,.field select{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;
                font-size:19px;font-family:inherit;background:#fff;color:var(--ink)}
   .field textarea{min-height:80px}
-  #soName,#moClosedBy,#rtReason,#scNotes,#moNotes,#moPin,#setUrl,#setPin{direction:rtl;text-align:right}
+  #soName,#moClosedBy,#rtReason,#scNotes,#moNotes,#moPin,#setUrl,#setPin,
+  #ncName,#ncNote,#svNote{direction:rtl;text-align:right}
+  #svAmount{text-align:center;font-size:30px;font-weight:900;color:var(--brand)}
   #setUrl{direction:ltr;text-align:left}
   .checkrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:19px;line-height:1.5}
   .checkrow input{width:28px;height:28px}
@@ -229,6 +231,51 @@
   #rpQty .seg2 button{height:60px;font-size:18px}
   .seg3{display:flex;gap:10px;align-items:center;margin-top:2px}
   .seg3 .sl{font-size:18px;font-weight:800;color:var(--muted);white-space:nowrap}
+
+  /* ===== الإقفال: نقدي / تحويل / آجل / ميكس / هجين ===== */
+  .payrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .payrow .plabel{font-size:17px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .paygrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:8px}
+  .paygrid button{grid-column:span 2;height:54px;border-radius:14px;border:2px solid #9fb0c0;background:#fff;
+                  color:#22303d;font-family:inherit;font-weight:800;font-size:19px;padding:0 2px}
+  .paygrid button:nth-child(n+4){grid-column:span 3}
+  .paygrid button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .paygrid button.on.credit{background:var(--warn);border-color:var(--warn)}
+  .paygrid button.on.mix{background:#22303d;border-color:#22303d}
+  .paygrid button.on.hybrid{background:#6b3fa0;border-color:#6b3fa0}
+  .payrow .pf{flex:1;min-width:0}
+  .payrow .pf label{display:block;font-size:15px;font-weight:800;color:var(--muted);margin-bottom:4px}
+  .payrow .pf input{width:100%;height:52px;border:2px solid var(--line);border-radius:12px;padding:0 8px;
+                    font-size:22px;font-weight:800;font-family:inherit;text-align:center;direction:ltr;
+                    background:#fff;color:var(--ink)}
+  .payrow .pf input.bad{border-color:var(--bad);background:#fdecea;color:var(--bad)}
+  .paymode{font-size:16px;color:var(--muted);margin:0 0 6px;font-weight:700}
+  .payhint{font-size:17px;font-weight:800;color:var(--ok);margin:0 0 8px}
+  .payhint.due{color:var(--bad)}
+  #custPick{width:100%;display:block;text-align:center;line-height:52px;padding:0 10px;margin:0 0 10px;
+            font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #custPick.req{border-color:var(--bad);color:var(--bad);background:#fdecea}
+  #btnSubmit{height:88px}
+
+  /* ===== العملاء ===== */
+  .bal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:var(--card);
+       border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:12px}
+  .bal .bt{font-size:18px;font-weight:800;color:var(--muted)}
+  .bal .bv{font-size:32px;font-weight:900;color:var(--brand);white-space:nowrap}
+  .bal .bv.neg{color:var(--ok);font-size:24px}
+  .cu{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--card);
+      border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;font:inherit;color:inherit}
+  .cu .ci{flex:1;min-width:0}
+  .cu .cn{font-weight:800;font-size:21px;line-height:1.3}
+  .cu .cs{color:var(--muted);font-size:16px;margin-top:3px}
+  .cu .cb{font-weight:900;font-size:24px;color:var(--bad);white-space:nowrap}
+  .cu .cb.zero{color:var(--muted);font-size:18px;font-weight:800}
+  .led{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:10px}
+  .led .lt{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:19px}
+  .led .ls{color:var(--muted);font-size:16px;margin-top:4px}
+  .led .la{font-weight:900;font-size:21px;white-space:nowrap}
+  .led .la.plus{color:var(--bad)}
+  .led .la.minus{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -297,9 +344,26 @@
   <div class="body" id="cartBody"></div>
   <div class="foot">
     <div id="cartMsg"></div>
+    <div class="payrow"><span class="plabel">الإقفال</span></div>
+    <div class="paygrid" id="paySeg">
+      <button data-mode="نقدي" class="on">نقدي</button>
+      <button data-mode="تحويل">تحويل</button>
+      <button data-mode="آجل">آجل</button>
+      <button data-mode="ميكس">ميكس</button>
+      <button data-mode="هجين">هجين</button>
+    </div>
+    <div class="paymode" id="payMode"></div>
+    <div class="payrow" id="payFields" style="display:none">
+      <div class="pf"><label for="payCash">مدفوع نقدي</label>
+        <input id="payCash" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div class="pf"><label for="payTransfer">مدفوع تحويل</label>
+        <input id="payTransfer" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+    </div>
+    <div class="payhint" id="payHint"></div>
+    <button class="btn out" id="custPick" style="display:none">العميل: مطلوب — اضغط للاختيار</button>
     <div class="total"><span>الإجمالي</span><span id="cartTotal">0</span></div>
     <div class="dsum" id="cartDisc"></div>
-    <button class="btn ok big" id="btnSubmit">تم البيع</button>
+    <button class="btn ok big" id="btnSubmit">إقفال الفاتورة</button>
   </div>
 </div>
 
@@ -503,10 +567,70 @@
     <h1>المزيد</h1>
   </header>
   <div class="body">
+    <button class="btn out big" style="margin-bottom:12px" id="btnCust">العملاء والأرصدة</button>
     <button class="btn out big" style="margin-bottom:12px" id="btnReload">تحديث الأرصدة</button>
     <button class="btn out big" style="margin-bottom:12px" id="btnLabels">ملصقات الباركود</button>
     <button class="btn out big" style="margin-bottom:12px" id="btnMonth">الإقفال الشهري</button>
     <button class="btn out big" id="btnSettings">الإعدادات</button>
+  </div>
+</div>
+
+
+<!-- ===== العملاء ===== -->
+<div class="overlay" id="custView">
+  <header>
+    <button class="iconbtn" id="cuBack">رجوع</button>
+    <h1 id="cuTitle">العملاء</h1>
+    <span class="hsub" id="cuSub"></span>
+  </header>
+  <div class="body" id="cuBody"></div>
+  <div class="foot" id="cuFoot"><button class="btn ok big" id="cuNew">+ عميل جديد</button></div>
+</div>
+
+
+<!-- ===== تسجيل دفعة من عميل ===== -->
+<div class="overlay" id="setView">
+  <header>
+    <button class="iconbtn" id="svBack">رجوع</button>
+    <h1>تسجيل دفعة</h1>
+  </header>
+  <div class="body">
+    <div class="card">
+      <div class="kv"><span>العميل</span><b id="svName"></b></div>
+      <div class="kv"><span>الرصيد المستحق</span><b id="svBal"></b></div>
+    </div>
+    <div class="field">
+      <label for="svAmount">المبلغ المدفوع (جنيه)</label>
+      <input id="svAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+    </div>
+    <div class="payrow">
+      <span class="plabel">الطريقة</span>
+      <div class="seg2" id="svSeg" style="margin-top:0">
+        <button data-m="نقدي" class="on">نقدي</button>
+        <button data-m="تحويل">تحويل</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="svNote">ملاحظة (اختياري)</label>
+      <input id="svNote" type="text" autocomplete="off" placeholder="مثال: دفعة من حساب نوفمبر">
+    </div>
+    <div id="svMsg"></div>
+    <p class="hint">الدفعة بتتسجل في ورقة «تسويات العملاء» وبتقلل رصيد العميل. مش بتتحسب كبيع.</p>
+  </div>
+  <div class="foot"><button class="btn ok big" id="svOk">تسجيل الدفعة</button></div>
+</div>
+
+
+<!-- ===== ملخص الفاتورة قبل الحفظ ===== -->
+<div class="overlay" id="confView">
+  <header>
+    <button class="iconbtn" id="cfBack">رجوع</button>
+    <h1>ملخص الفاتورة</h1>
+  </header>
+  <div class="body" id="cfBody"></div>
+  <div class="foot">
+    <div id="cfMsg"></div>
+    <button class="btn ok big" id="cfOk">تأكيد وحفظ الفاتورة</button>
   </div>
 </div>
 
@@ -519,6 +643,7 @@
     <div class="amount" id="doneTotal">0</div>
     <div class="unit">جنيه</div>
     <div class="meta">فاتورة رقم <b id="doneId"></b></div>
+    <div class="meta" id="donePay"></div>
     <div class="meta" id="doneNote"></div>
     <div class="acts">
       <button class="btn ok big" id="doneNew">بيع جديد</button>
@@ -536,7 +661,12 @@
 
 
 /* ===== الحالة ===== */
-const LS = {url:'ms_url', pin:'ms_pin', cart:'ms_cart', disc:'ms_disc'};
+const LS = {url:'ms_url', pin:'ms_pin', cart:'ms_cart', disc:'ms_disc', mode:'ms_mode', cash:'ms_cash', tr:'ms_tr', cust:'ms_cust'};
+const PAY = {cash:'نقدي', transfer:'تحويل', credit:'آجل', mix:'ميكس', hybrid:'هجين'};
+let payMode = PAY.cash;        // الافتراضي نقدي
+let payCash = '', payTransfer = '';   // خانات ميكس/هجين
+let saleCust = null;           // العميل (بيتبعت بس لو فيه آجل)
+let creditOk = true;           // الشيت مترقّى وفيه ورقتي العملاء والتسويات
 let products = [], byId = {}, byBarcode = {};
 let cart = {};                 // productId -> qty
 let disc = {};                 // productId -> خصم بالجنيه على السطر (مش على الوحدة)
@@ -598,6 +728,7 @@ async function loadProducts(silent){
     }
     products = r.products; byId = {}; byBarcode = {};
     shift = r.shift || null; notUpgraded = !!r.notUpgraded; curMonth = r.month || ''; monthClosed = !!r.monthClosed;
+    creditOk = r.creditOk !== false;
     renderShiftBar();
     products.forEach(p => { byId[p.id] = p; byBarcode[String(p.barcode)] = p; });
     setStatus('');
@@ -639,7 +770,16 @@ function renderList(){
 
 
 /* ===== السلة ===== */
-function saveCart(){ try{ localStorage.setItem(LS.cart, JSON.stringify(cart)); localStorage.setItem(LS.disc, JSON.stringify(disc)); }catch(e){} }
+function saveCart(){
+  try{
+    localStorage.setItem(LS.cart, JSON.stringify(cart));
+    localStorage.setItem(LS.disc, JSON.stringify(disc));
+    localStorage.setItem(LS.mode, payMode);
+    localStorage.setItem(LS.cash, payCash);
+    localStorage.setItem(LS.tr, payTransfer);
+    localStorage.setItem(LS.cust, JSON.stringify(saleCust || null));
+  }catch(e){}
+}
 function touch(){ reqId = null; saveCart(); renderCartBar(); if ($('cartView').classList.contains('show')) renderCart(); }
 
 
@@ -731,8 +871,127 @@ function renderCart(){
   $('cartCount').textContent = t.lines ? t.lines + ' أصناف' : '';
   $('cartTotal').textContent = money(t.total);
   $('cartDisc').textContent = dsum ? 'الخصم في السلة ' + num(dsum) + ' جنيه' : '';
-  $('btnSubmit').disabled = !ids.length || busy;
+  renderPay();
 }
+
+
+// ===== الإقفال: نقدي / تحويل / آجل / ميكس / هجين =====
+function payCents(s){
+  const v = parseMoney(s);
+  return (v === '' || isNaN(v)) ? 0 : Math.round(v * 100);
+}
+
+
+// المبالغ بالقروش: الإجمالي، نقدي، تحويل، مدفوع، والباقي آجل
+function payAmounts(){
+  const t = cartTotals().total;
+  const tc = Math.round(t * 100);
+  let cashC = 0, trC = 0;
+  if (payMode === PAY.cash) cashC = tc;
+  else if (payMode === PAY.transfer) trC = tc;
+  else if (payMode === PAY.credit) { cashC = 0; trC = 0; }
+  else { cashC = payCents(payCash); trC = payCents(payTransfer); }
+  const paidC = cashC + trC;
+  return {tc: tc, cashC: cashC, trC: trC, paidC: paidC, dueC: tc - paidC};
+}
+
+
+function payBad(){
+  if (payMode !== PAY.mix && payMode !== PAY.hybrid) return false;
+  const a = String(payCash).trim(), b = String(payTransfer).trim();
+  if (a !== '' && isNaN(parseMoney(a))) return true;
+  if (b !== '' && isNaN(parseMoney(b))) return true;
+  return false;
+}
+
+
+// رسالة توضح النوع المختار
+function payModeText(){
+  if (payMode === PAY.cash) return 'نقدي: المبلغ كله نقدي';
+  if (payMode === PAY.transfer) return 'تحويل: المبلغ كله تحويل';
+  if (payMode === PAY.credit) return 'آجل: المبلغ كله على حساب العميل — اسم العميل إلزامي';
+  if (payMode === PAY.mix) return 'ميكس: جزء نقدي وجزء تحويل — الفاتورة مدفوعة بالكامل';
+  return 'هجين: جزء مدفوع نقدي أو تحويل، والباقي آجل على العميل';
+}
+
+
+function renderPay(){
+  const seg = $('paySeg');
+  seg.querySelectorAll('button').forEach(b => {
+    const on = b.dataset.mode === payMode;
+    b.classList.toggle('on', on);
+    b.classList.toggle('credit', on && payMode === PAY.credit);
+    b.classList.toggle('mix', on && payMode === PAY.mix);
+    b.classList.toggle('hybrid', on && payMode === PAY.hybrid);
+  });
+  const split = (payMode === PAY.mix || payMode === PAY.hybrid);
+  $('payFields').style.display = split ? '' : 'none';
+  if (split){ $('payCash').value = payCash; $('payTransfer').value = payTransfer; }
+  $('payMode').textContent = payModeText();
+
+  const bad = payBad();
+  if (split){
+    $('payCash').classList.toggle('bad', String(payCash).trim() !== '' && isNaN(parseMoney(payCash)));
+    $('payTransfer').classList.toggle('bad', String(payTransfer).trim() !== '' && isNaN(parseMoney(payTransfer)));
+  }
+
+  const a = payAmounts();
+  const over = a.dueC < 0;
+  const due = a.dueC > 0;
+  const needCust = due > 0;
+  const hint = $('payHint');
+  let msg = '', bad2 = false;
+  if (bad){ msg = 'اكتب مبلغ صحيح (أرقام بس، منزلتين بعد الفاصلة)'; bad2 = true; }
+  else if (over){ msg = 'المدفوع أكبر من الإجمالي بـ ' + money(-a.dueC / 100) + ' جنيه'; bad2 = true; }
+  else if (payMode === PAY.mix && (a.cashC <= 0 || a.trC <= 0)){
+    msg = 'ميكس: اكتب مبلغ نقدي ومبلغ تحويل، والاتنين أكبر من صفر'; bad2 = true;
+  }
+  else if (payMode === PAY.hybrid && a.paidC <= 0){
+    msg = 'هجين: اكتب الجزء المدفوع (نقدي أو تحويل) والباقي يبقى آجل'; bad2 = true;
+  }
+  else if (payMode === PAY.hybrid && a.dueC === 0){
+    msg = 'هجين: مفيش باقي آجل. لو مدفوعة بالكامل اختار نقدي أو تحويل أو ميكس'; bad2 = true;
+  }
+  else if (due){ msg = 'الباقي آجل: ' + money(a.dueC / 100) + ' جنيه'; }
+  else { msg = 'مدفوع بالكامل'; }
+  hint.className = 'payhint' + (bad2 || due ? ' due' : '');
+  hint.textContent = msg;
+
+  const cp = $('custPick');
+  cp.style.display = needCust ? '' : 'none';
+  if (saleCust){
+    cp.textContent = 'العميل: ' + saleCust.name + (saleCust.phone ? ' · ' + saleCust.phone : '');
+    cp.classList.remove('req');
+  } else {
+    cp.textContent = 'العميل: مطلوب — اضغط للاختيار';
+    cp.classList.add('req');
+  }
+  $('btnSubmit').disabled = !Object.keys(cart).length || busy || bad2 || (needCust && !saleCust);
+}
+
+
+$('paySeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-mode]'); if (!b) return;
+  payMode = b.dataset.mode;
+  if (payMode === PAY.mix && payCash === '' && payTransfer === ''){
+    // ميكس: نقطة بداية نص الإجمالي نقدي ونصه تحويل، والكاشير يعدّل
+    const half = money(cartTotals().total / 2);
+    payCash = half; payTransfer = half;
+  }
+  if (payMode === PAY.hybrid){
+    // هجين: لازم يفضل جزء آجل، فلو الخانات مساوية للإجمالي بنفرغها
+    const sum = payCents(payCash) + payCents(payTransfer);
+    if (sum >= Math.round(cartTotals().total * 100)) { payCash = ''; payTransfer = ''; }
+  }
+  reqId = null; saveCart(); renderPay();
+});
+['payCash', 'payTransfer'].forEach(id => {
+  $(id).addEventListener('input', e => {
+    if (id === 'payCash') payCash = e.target.value; else payTransfer = e.target.value;
+    reqId = null; saveCart(); renderPay();
+  });
+});
+$('custPick').addEventListener('click', () => openCustomers('pick'));
 
 
 function openCart(){ $('cartMsg').innerHTML = ''; renderCart(); show('cartView'); }
@@ -743,6 +1002,10 @@ async function submitSale(){
   const ids = Object.keys(cart);
   if (!ids.length) return;
   if (!shift){ $('cartMsg').innerHTML = '<div class="msg bad">لا يوجد شيفت مفتوح. افتح شيفتًا أولًا.</div>'; return; }
+  if (payBad()){ $('cartMsg').innerHTML = '<div class="msg bad">في خانة مدفوع فيها رقم غلط. صحّحه الأول.</div>'; return; }
+  const a0 = payAmounts();
+  if (a0.dueC < 0){ $('cartMsg').innerHTML = '<div class="msg bad">المدفوع أكبر من إجمالي الفاتورة. صحّح المبالغ.</div>'; return; }
+  if (a0.dueC > 0 && !saleCust){ $('cartMsg').innerHTML = '<div class="msg bad">فيه باقي آجل. اختار العميل الأول.</div>'; return; }
   busy = true; $('btnSubmit').disabled = true; $('btnSubmit').textContent = 'جاري التسجيل…';
   $('cartMsg').innerHTML = '';
   if (!reqId) reqId = uid();
@@ -753,13 +1016,18 @@ async function submitSale(){
     return it;
   });
   try{
-    const r = await api('sale', {requestId: reqId, items});
+    const r = await api('sale', {requestId: reqId, items, closeType: payMode, paidCash: a0.cashC / 100, paidTransfer: a0.trC / 100, customerId: saleCust ? saleCust.id : ''});
     if (r.ok){
       // تحديث الأرصدة محليًا ثم إنهاء
       Object.keys(r.balances || {}).forEach(id => { if (byId[id]) byId[id].balance = r.balances[id]; });
       const cnt = Object.keys(cart).length;
-      cart = {}; disc = {}; reqId = null; saveCart();
+      cart = {}; disc = {}; reqId = null; payMode = PAY.cash; payCash = ''; payTransfer = ''; saleCust = null; saveCart();
       $('doneId').textContent = r.saleId; $('doneTotal').textContent = money(r.total);
+      const bits = ['الإقفال: ' + (r.closeType || '')];
+      if (r.paidCash) bits.push('نقدي ' + num(r.paidCash));
+      if (r.paidTransfer) bits.push('تحويل ' + num(r.paidTransfer));
+      if (r.credit) bits.push('آجل ' + num(r.credit) + ' على ' + (r.customerName || ''));
+      $('donePay').textContent = bits.join(' · ');
       $('doneNote').textContent = r.duplicate ? 'هذه الفاتورة كانت مسجلة بالفعل ولم تُكرَّر.' : (cnt + ' أصناف · الشيفت: ' + (shift ? shift.cashier : ''));
       hide('cartView'); show('doneView');
       renderList(); renderCartBar();
@@ -776,7 +1044,7 @@ async function submitSale(){
     $('cartMsg').innerHTML = '<div class="msg warn">' + (e.message === 'NO_URL' ? 'أدخل رابط الخادم من الإعدادات.' :
       'تعذر التأكد من وصول الطلب. اضغط «تسجيل البيع» مرة أخرى — النظام يمنع تكرار الفاتورة.') + '</div>';
   }finally{
-    busy = false; $('btnSubmit').textContent = 'تسجيل البيع'; $('btnSubmit').disabled = !Object.keys(cart).length;
+    busy = false; $('btnSubmit').textContent = 'إقفال الفاتورة'; $('btnSubmit').disabled = !Object.keys(cart).length;
   }
 }
 
@@ -843,7 +1111,11 @@ $('wClose').addEventListener('click', () => hide('weigh'));
 /* ===== أحداث السلة ===== */
 $('btnCart').addEventListener('click', openCart);
 $('cartBack').addEventListener('click', () => hide('cartView'));
-$('btnSubmit').addEventListener('click', submitSale);
+$('btnSubmit').addEventListener('click', () => {
+  if ($('btnSubmit').disabled) return;
+  if (!shift){ $('cartMsg').innerHTML = '<div class="msg bad">لا يوجد شيفت مفتوح. افتح شيفتًا أولًا.</div>'; return; }
+  openConfirm();
+});
 $('cartBody').addEventListener('click', e => {
   const btn = e.target.closest('button'); if (!btn) return;
   const act = btn.dataset.act;
@@ -1061,7 +1333,13 @@ function renderCloseForm(){
     '<div class="kv"><span>فُتح</span><b>' + esc(s.openedAt) + '</b></div>' +
     '<div class="kv"><span>عدد الفواتير</span><b>' + s.invoices + '</b></div>' +
     '<div class="kv"><span>إجمالي المبيعات</span><b>' + num(s.sales) + '</b></div>' +
+    '<div class="kv"><span>منها نقدي</span><b>' + num(s.cash) + '</b></div>' +
+    '<div class="kv"><span>منها تحويل</span><b>' + num(s.transfer) + '</b></div>' +
+    '<div class="kv"><span>منها آجل (على العملاء)</span><b>' + num(s.credit) + '</b></div>' +
+    '<div class="kv"><span>عدد الفواتير</span><b>نقدي ' + s.countCash + ' · تحويل ' + s.countTransfer + ' · آجل ' + s.countCredit + ' · ميكس ' + s.countMix + ' · هجين ' + s.countHybrid + '</b></div>' +
+    (s.setCount ? '<div class="kv"><span>تسويات عملاء (' + s.setCount + ')</span><b>' + num(s.settlements) + '</b></div>' : '') +
     '<div class="kv"><span>إجمالي المرتجعات (' + s.returnsCount + ')</span><b>' + num(s.returns) + '</b></div>' +
+    (s.creditReturns ? '<div class="kv"><span>منها مرتجع على رصيد عملاء</span><b>' + num(s.creditReturns) + '</b></div>' : '') +
     '<div class="kv"><span>الصافي</span><b>' + num(s.net) + '</b></div>' +
     '<div class="kv"><span>بداية الدرج</span><b>' + num(s.openingCash) + '</b></div>' +
     '<div class="kv"><span>المتوقع بالدرج</span><b>' + num(s.expectedCash) + '</b></div></div>' +
@@ -1097,6 +1375,10 @@ $('scOk').addEventListener('click', async () => {
       '<div class="done"><div class="big">✓</div><h2>تم إغلاق الشيفت</h2><p>' + esc(r.shift.cashier) + ' · ' + esc(r.shift.id) + '</p></div>' +
       '<div class="card"><div class="kv"><span>عدد الفواتير</span><b>' + r.stats.invoices + '</b></div>' +
       '<div class="kv"><span>المبيعات</span><b>' + num(r.stats.sales) + '</b></div>' +
+      '<div class="kv"><span>نقدي</span><b>' + num(r.stats.cash) + '</b></div>' +
+      '<div class="kv"><span>تحويل</span><b>' + num(r.stats.transfer) + '</b></div>' +
+      '<div class="kv"><span>آجل</span><b>' + num(r.stats.credit) + '</b></div>' +
+      (r.stats.setCount ? '<div class="kv"><span>تسويات عملاء</span><b>' + num(r.stats.settlements) + '</b></div>' : '') +
       '<div class="kv"><span>المرتجعات</span><b>' + num(r.stats.returns) + '</b></div>' +
       '<div class="kv"><span>الصافي</span><b>' + num(r.stats.net) + '</b></div>' +
       '<div class="kv"><span>المتوقع بالدرج</span><b>' + num(r.expectedCash) + '</b></div>' +
@@ -1166,8 +1448,9 @@ async function loadRecent(){
     const r = await api('invoices');
     if (!r.ok){ $('rtRecent').innerHTML = '<div class="msg bad">' + esc(r.message || 'خطأ') + '</div>'; return; }
     $('rtRecent').innerHTML = r.invoices.length ? r.invoices.map(v =>
-      '<button class="inv" data-id="' + esc(v.id) + '"><span><b>' + esc(v.id) + '</b><small>' + esc(v.at) + ' · ' + esc(v.cashier) + '</small></span>' +
-      '<span><b>' + num(v.total) + '</b>' + (v.returned ? '<small>مرتجع ' + num(v.returned) + '</small>' : '') + '</span></button>').join('')
+      '<button class="inv" data-id="' + esc(v.id) + '"><span><b>' + esc(v.id) + '</b><small>' + esc(v.at) + ' · ' + esc(v.cashier) +
+      (v.customerId ? ' · ' + esc(v.customerName) : '') + '</small></span>' +
+      '<span><b>' + num(v.total) + '</b>' + payTag(v) + (v.returned ? '<small>مرتجع ' + num(v.returned) + '</small>' : '') + '</span></button>').join('')
       : '<div class="empty">لا توجد فواتير بعد</div>';
   }catch(e){ $('rtRecent').innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
 }
@@ -1215,7 +1498,11 @@ function renderReturn(){
     '<div class="card"><div class="kv"><span>الفاتورة</span><b>' + esc(inv.id) + '</b></div>' +
     '<div class="kv"><span>التاريخ</span><b>' + esc(inv.at) + '</b></div>' +
     '<div class="kv"><span>الكاشير</span><b>' + esc(inv.cashier) + '</b></div>' +
-    '<div class="kv"><span>إجمالي الفاتورة</span><b>' + num(inv.total) + '</b></div></div>' +
+    '<div class="kv"><span>إجمالي الفاتورة</span><b>' + num(inv.total) + '</b></div>' +
+    '<div class="kv"><span>طريقة الدفع</span><b>' + esc(inv.paymentMethod) + '</b></div>' +
+    (inv.credit ? '<div class="kv"><span>الباقي آجل</span><b>' + num(inv.credit) + '</b></div>' : '') +
+    (inv.customerId ? '<div class="kv"><span>العميل</span><b>' + esc(inv.customerName) + '</b></div>' : '') + '</div>' +
+    (inv.credit ? '<div class="msg warn">الفاتورة دي فيها آجل: المبلغ المردود بيتخصم من رصيد العميل، ومش بيطلع من الدرج.</div>' : '') +
     retInv.lines.map(l => {
       if (l.remaining <= 1e-9) return '<div class="line" style="opacity:.55"><div class="top"><span>' + esc(l.name) + '</span><span>' + num(l.price) + '</span></div><div class="sub">تم إرجاعه بالكامل</div></div>';
       return '<div class="line" data-did="' + esc(l.detailId) + '"><div class="top"><span>' + esc(l.name) + '</span><span>' + num(l.price) + (l.byWeight ? ' / كجم' : '') + '</span></div>' +
@@ -1258,7 +1545,8 @@ $('rtOk').addEventListener('click', async () => {
     if (r.ok){
       $('rtFoot').style.display = 'none';
       $('rtBody').innerHTML = '<div class="done"><div class="big">✓</div><h2>تم تسجيل المرتجع</h2><p>رقم المرتجع: <b>' + esc(r.returnId) + '</b></p>' +
-        '<p>المبلغ المردود: <b>' + num(r.total) + '</b></p><p class="hint">' + (r.duplicate ? 'هذا المرتجع كان مسجلًا بالفعل ولم يُكرَّر.' : '') + '</p></div>' +
+        '<p>' + (r.onCredit ? 'اتخصم من رصيد العميل: <b>' : 'المبلغ المردود: <b>') + num(r.total) + '</b></p>' +
+        '<p class="hint">' + (r.duplicate ? 'هذا المرتجع كان مسجلًا بالفعل ولم يُكرَّر.' : '') + '</p></div>' +
         '<button class="btn ok" style="width:100%" id="rtDone">تم</button>';
       $('rtDone').addEventListener('click', () => hide('retView'));
       retReq = null; loadProducts(true);
@@ -1461,6 +1749,241 @@ function retProdDone(r){
   loadProducts(true);
 }
 
+
+/* ===== ملخص الفاتورة قبل الحفظ ===== */
+function openConfirm(){
+  const a = payAmounts(), t = cartTotals().total;
+  const due = a.dueC > 0;
+  let html = '<div class="card"><h3>ملخص الفاتورة</h3>' +
+    '<div class="kv"><span>الإجمالي</span><b>' + money(t) + '</b></div>' +
+    '<div class="kv"><span>نوع الإقفال</span><b>' + esc(payMode) + '</b></div>' +
+    '<div class="kv"><span>المدفوع نقدي</span><b>' + money(a.cashC / 100) + '</b></div>' +
+    '<div class="kv"><span>المدفوع تحويل</span><b>' + money(a.trC / 100) + '</b></div>' +
+    '<div class="kv"><span>الآجل</span><b>' + money(a.dueC / 100) + '</b></div>' +
+    (due ? '<div class="kv"><span>العميل</span><b>' + esc(saleCust ? saleCust.name : '—') + '</b></div>' : '') +
+    '</div>';
+  html += due
+    ? '<div class="msg warn">الباقي ' + num(a.dueC / 100) + ' جنيه هيتسجل على حساب ' + esc(saleCust ? saleCust.name : '') + '، ومش هيتحسب في الدرج.</div>'
+    : '<div class="msg ok">الفاتورة مدفوعة بالكامل.</div>';
+  html += '<p class="hint">راجع الأرقام وبعدين اضغط «تأكيد وحفظ الفاتورة».</p>';
+  $('cfBody').innerHTML = html;
+  $('cfMsg').innerHTML = '';
+  show('confView');
+}
+$('cfBack').addEventListener('click', () => hide('confView'));
+$('cfOk').addEventListener('click', async () => {
+  if (busy) return;
+  $('cfOk').disabled = true;
+  await submitSale();
+  $('cfOk').disabled = false;
+  if ($('doneView').classList.contains('show')) hide('confView');
+});
+
+
+/* ===== العملاء والتسويات ===== */
+let cuMode = 'browse', cuList = [], cuDetail = null, cuNew = false;
+let svCust = null, svBal = 0, svMethod = PAY.cash, svReq = null;
+
+function payTag(v){
+  if (v.credit > 0) return '<small style="color:#8a4a00;font-weight:800">' + esc(v.paymentMethod) + ' ' + num(v.credit) + '</small>';
+  return '<small style="color:#146c33;font-weight:800">' + esc(v.paymentMethod) + '</small>';
+}
+
+function openCustomers(mode){
+  if (!creditOk){
+    toast('الشيت محتاج ترقية: شغّل upgradeForCredit من Apps Script مرة واحدة', true);
+    return;
+  }
+  cuMode = mode || 'browse'; cuDetail = null; cuNew = false;
+  $('cuTitle').textContent = cuMode === 'pick' ? 'اختيار عميل' : 'العملاء';
+  $('cuSub').textContent = '';
+  $('cuFoot').style.display = '';
+  show('custView');
+  loadCustomers();
+}
+
+async function loadCustomers(){
+  $('cuBody').innerHTML = '<div class="empty">جاري التحميل…</div>';
+  try{
+    const r = await api('customers');
+    if (!r.ok){ $('cuBody').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر تحميل العملاء') + '</div>'; return; }
+    cuList = r.customers || [];
+    renderCustList();
+  }catch(e){ $('cuBody').innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
+}
+
+function newCustForm(){
+  return '<div class="card"><h3>عميل جديد</h3>' +
+    '<div class="field"><label for="ncName">اسم العميل</label>' +
+    '<input id="ncName" type="text" autocomplete="off" placeholder="مثال: محمود سيد"></div>' +
+    '<div class="field"><label for="ncPhone">رقم التليفون (اختياري)</label>' +
+    '<input id="ncPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx"></div>' +
+    '<div id="ncMsg"></div>' +
+    '<button class="btn ok" style="width:100%" id="ncSave">حفظ العميل</button>' +
+    '<button class="btn sec" style="width:100%;margin-top:10px" id="ncCancel">إلغاء</button></div>';
+}
+
+function renderCustList(){
+  let total = 0;
+  cuList.forEach(c => { if (c.balance > 0) total += c.balance; });
+  let html = '<div class="bar"><input id="cuSearch" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو التليفون"></div>';
+  if (cuNew) html += newCustForm();
+  html += '<div class="bal"><span class="bt">إجمالي المستحق</span><span class="bv">' + num(r2(total)) + '</span></div>';
+  html += cuList.length ? cuList.map(c => {
+    const zero = c.balance <= 0;
+    const sub = [c.phone, c.lastAt ? 'آخر حركة ' + retAt(c.lastAt) : ''].filter(Boolean).join(' · ');
+    return '<button class="cu" data-cid="' + esc(c.id) + '"><div class="ci"><div class="cn">' + esc(c.name) + '</div>' +
+      '<div class="cs">' + esc(c.id) + (sub ? ' · ' + esc(sub) : '') + '</div></div>' +
+      '<div class="cb' + (zero ? ' zero' : '') + '">' + (zero ? 'مسدد' : num(c.balance)) + '</div></button>';
+  }).join('') : '<div class="empty">مفيش عملاء لسه — اضغط «+ عميل جديد»</div>';
+  $('cuBody').innerHTML = html;
+  $('cuSub').textContent = cuList.length ? cuList.length + ' عميل' : '';
+  $('cuFoot').style.display = '';
+  $('cuTitle').textContent = cuMode === 'pick' ? 'اختيار عميل' : 'العملاء';
+}
+
+function renderCustDetail(){
+  const d = cuDetail, c = d.customer, bal = d.balance;
+  let html = '<div class="bal"><span class="bt">الرصيد المستحق</span><span class="bv' + (bal <= 0 ? ' neg' : '') + '">' +
+    (bal <= 0 ? 'مسدد' : num(bal)) + '</span></div>';
+  html += '<div class="card"><div class="kv"><span>العميل</span><b>' + esc(c.name) + '</b></div>' +
+    '<div class="kv"><span>الكود</span><b>' + esc(c.id) + '</b></div>' +
+    '<div class="kv"><span>التليفون</span><b>' + esc(c.phone || '—') + '</b></div>' +
+    '<div class="kv"><span>إجمالي الآجل عليه</span><b>' + num(d.credit) + '</b></div>' +
+    '<div class="kv"><span>مرتجعات على الآجل</span><b>' + num(d.refunded) + '</b></div>' +
+    '<div class="kv"><span>إجمالي المدفوع</span><b>' + num(d.paid) + '</b></div></div>';
+  html += '<button class="btn ok big" style="margin-bottom:12px" id="cuPay"' + (bal > 0 ? '' : ' disabled') + '>تسجيل دفعة</button>';
+  html += '<h3 class="rh">الفواتير والتسويات</h3>';
+  html += d.rows.length ? d.rows.map(x => {
+    const cls = x.effect > 0 ? 'plus' : (x.effect < 0 ? 'minus' : '');
+    let sub = esc(x.id) + ' · ' + esc(retAt(x.at)) + ' · الرصيد بعدها: ' + num(x.balanceAfter);
+    if (x.kind === 'invoice') sub = esc(x.id) + ' · ' + esc(retAt(x.at)) + ' · الإجمالي ' + num(x.total) +
+      ' · مدفوع ' + num(r2((x.paidCash || 0) + (x.paidTransfer || 0))) + ' · الرصيد بعدها: ' + num(x.balanceAfter);
+    return '<div class="led"><div class="lt"><span>' + esc(x.label) + '</span><span class="la ' + cls + '">' + num(x.amount) + '</span></div>' +
+      '<div class="ls">' + sub + '</div></div>';
+  }).join('') : '<div class="empty">مفيش حركات على العميل ده</div>';
+  html += '<button class="btn sec big" style="margin-top:12px" id="cuBackList">رجوع لقائمة العملاء</button>';
+  $('cuBody').innerHTML = html;
+  $('cuFoot').style.display = 'none';
+  $('cuTitle').textContent = c.name;
+  $('cuSub').textContent = c.id;
+}
+
+async function openCustomer(id){
+  cuNew = false;
+  $('cuBody').innerHTML = '<div class="empty">جاري التحميل…</div>';
+  $('cuFoot').style.display = 'none';
+  try{
+    const r = await api('customer&id=' + encodeURIComponent(id));
+    if (!r.ok){ $('cuBody').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر تحميل العميل') + '</div>'; return; }
+    cuDetail = r; renderCustDetail();
+  }catch(e){ $('cuBody').innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
+}
+
+async function saveNewCustomer(){
+  const nameEl = $('ncName'), phoneEl = $('ncPhone');
+  const name = nameEl ? nameEl.value.trim() : '';
+  const phone = phoneEl ? phoneEl.value.trim() : '';
+  if (!name){ $('ncMsg').innerHTML = '<div class="msg bad">اكتب اسم العميل.</div>'; return; }
+  $('ncSave').disabled = true; $('ncMsg').innerHTML = '';
+  try{
+    const r = await api('customer_save', {name: name, phone: phone});
+    if (!r.ok){ $('ncMsg').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر حفظ العميل') + '</div>'; return; }
+    cuNew = false;
+    if (cuMode === 'pick'){
+      saleCust = {id: r.customer.id, name: r.customer.name, phone: r.customer.phone};
+      hide('custView'); saveCart(); renderPay();
+      toast('العميل: ' + saleCust.name);
+      return;
+    }
+    toast(r.duplicate ? 'العميل موجود بالفعل: ' + r.customer.name : 'تم حفظ العميل: ' + r.customer.name);
+    await loadCustomers();
+    openCustomer(r.customer.id);
+  }catch(e){ $('ncMsg').innerHTML = '<div class="msg warn">' + netErr(e) + '</div>'; }
+  finally{ const b = $('ncSave'); if (b) b.disabled = false; }
+}
+
+$('cuBody').addEventListener('input', e => {
+  if (e.target.id !== 'cuSearch') return;
+  const q = norm(e.target.value);
+  document.querySelectorAll('#cuBody .cu[data-cid]').forEach(b => {
+    const c = cuList.filter(x => x.id === b.dataset.cid)[0];
+    const hay = c ? norm(c.name + ' ' + (c.phone || '') + ' ' + c.id) : '';
+    b.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+  });
+});
+
+$('cuBody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'ncSave'){ saveNewCustomer(); return; }
+  if (b.id === 'ncCancel'){ cuNew = false; cuDetail ? renderCustDetail() : renderCustList(); return; }
+  if (b.id === 'cuPay'){ openSettlement(cuDetail.customer, cuDetail.balance); return; }
+  if (b.id === 'cuBackList'){ cuDetail = null; renderCustList(); return; }
+  if (b.dataset.cid){
+    if (cuMode === 'pick'){
+      const c = cuList.filter(x => x.id === b.dataset.cid)[0];
+      if (!c) return;
+      saleCust = {id: c.id, name: c.name, phone: c.phone};
+      hide('custView'); saveCart(); renderPay();
+      toast('العميل: ' + c.name);
+      return;
+    }
+    openCustomer(b.dataset.cid);
+  }
+});
+
+$('cuBack').addEventListener('click', () => {
+  if (cuDetail){ cuDetail = null; renderCustList(); return; }
+  hide('custView');
+});
+$('cuNew').addEventListener('click', () => {
+  cuNew = true;
+  if (cuDetail){ cuDetail = null; renderCustList(); }
+  else if ($('cuSearch')){ $('cuSearch').value = ''; renderCustList(); }
+  else renderCustList();
+  setTimeout(() => { const n = $('ncName'); if (n) n.focus(); }, 80);
+});
+
+function openSettlement(c, bal){
+  svCust = c; svBal = r2(bal); svMethod = PAY.cash; svReq = null;
+  $('svName').textContent = c.name + ' · ' + c.id;
+  $('svBal').textContent = num(svBal);
+  $('svAmount').value = ''; $('svNote').value = ''; $('svMsg').innerHTML = '';
+  $('svOk').disabled = false;
+  $('svSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === PAY.cash));
+  show('setView');
+  setTimeout(() => $('svAmount').focus(), 80);
+}
+
+$('svSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  svMethod = b.dataset.m;
+  $('svSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+});
+$('svBack').addEventListener('click', () => hide('setView'));
+$('svOk').addEventListener('click', async () => {
+  if (!svCust) return;
+  const amt = parseMoney($('svAmount').value);
+  if (amt === '' || isNaN(amt) || amt <= 0){ $('svMsg').innerHTML = '<div class="msg bad">اكتب مبلغ صحيح أكبر من صفر.</div>'; return; }
+  if (amt > svBal + 1e-9){ $('svMsg').innerHTML = '<div class="msg bad">المبلغ أكبر من الرصيد المستحق (' + num(svBal) + ').</div>'; return; }
+  $('svOk').disabled = true; $('svMsg').innerHTML = '';
+  if (!svReq) svReq = uid();
+  try{
+    const r = await api('settlement', {requestId: svReq, customerId: svCust.id, amount: amt, method: svMethod, note: $('svNote').value});
+    if (!r.ok){
+      $('svMsg').innerHTML = '<div class="msg bad">' + esc(r.message || 'تعذر تسجيل الدفعة') + '</div>';
+      if (r.error === 'NO_SHIFT'){ shift = null; renderShiftBar(); }
+      return;
+    }
+    svReq = null;
+    hide('setView');
+    toast('تم تسجيل دفعة ' + num(r.amount) + ' — الرصيد بقى ' + num(r.balance));
+    openCustomer(r.customerId);
+  }catch(e){
+    $('svMsg').innerHTML = '<div class="msg warn">تعذر التأكد من وصول الطلب. اضغط «تسجيل الدفعة» تاني — النظام بيمنع التكرار.</div>';
+  }finally{ $('svOk').disabled = false; }
+});
+
 /* ===== الإقفال الشهري ===== */
 let moReady = false;
 function openMonth(){
@@ -1601,14 +2124,22 @@ $('wMinus').addEventListener('click', () => bumpW(-0.5));
 /* ===== المزيد + مرتجع من شاشة التمام ===== */
 $('btnMore').addEventListener('click', () => show('more'));
 $('moreBack').addEventListener('click', () => hide('more'));
-['btnReload', 'btnLabels', 'btnMonth', 'btnSettings'].forEach(id => $(id).addEventListener('click', () => hide('more')));
+['btnReload', 'btnLabels', 'btnMonth', 'btnSettings', 'btnCust'].forEach(id => $(id).addEventListener('click', () => hide('more')));
+$('btnCust').addEventListener('click', () => openCustomers('browse'));
 $('doneReturn').addEventListener('click', () => { hide('doneView'); openReturn(); });
 
 
 /* ===== بدء التشغيل ===== */
 try{ const c = JSON.parse(localStorage.getItem(LS.cart) || '{}'); if (c && typeof c === 'object') cart = c; }catch(e){ cart = {}; }
 try{ const d = JSON.parse(localStorage.getItem(LS.disc) || '{}'); if (d && typeof d === 'object') disc = d; }catch(e){ disc = {}; }
-renderCartBar(); renderShiftBar();
+try{
+  const m = localStorage.getItem(LS.mode);
+  if (m === PAY.cash || m === PAY.transfer || m === PAY.credit || m === PAY.mix || m === PAY.hybrid) payMode = m;
+  payCash = localStorage.getItem(LS.cash) || '';
+  payTransfer = localStorage.getItem(LS.tr) || '';
+}catch(e){}
+try{ const cv = JSON.parse(localStorage.getItem(LS.cust) || 'null'); if (cv && cv.id) saleCust = cv; }catch(e){ saleCust = null; }
+renderCartBar(); renderShiftBar(); renderPay();
 if (!localStorage.getItem(LS.url)){ $('list').innerHTML = ''; openSettings(); }
 else loadProducts();
 })();
