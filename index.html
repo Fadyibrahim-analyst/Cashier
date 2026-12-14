@@ -276,6 +276,15 @@
   .led .la{font-weight:900;font-size:21px;white-space:nowrap}
   .led .la.plus{color:var(--bad)}
   .led .la.minus{color:var(--ok)}
+
+  /* ===== سلة البيع: الفوتر صغير والباقي يتسكرول ===== */
+  #cartView .body{padding-bottom:40px;overscroll-behavior:contain}
+  #cartView .foot{padding-top:8px}
+  #cartView .total{margin-bottom:0}
+  #cartView .total span:last-child{font-size:38px}
+  #cartView .dsum{margin-bottom:6px}
+  #cartView #btnSubmit{height:72px}
+  #payBox{margin-top:8px}
 </style>
 </head>
 <body>
@@ -341,26 +350,30 @@
     <h1>سلة البيع</h1>
     <span class="hsub" id="cartCount"></span>
   </header>
-  <div class="body" id="cartBody"></div>
+  <div class="body" id="cartBody">
+    <div id="cartLines"></div>
+    <div id="payBox">
+      <div class="payrow"><span class="plabel">الإقفال</span></div>
+      <div class="paygrid" id="paySeg">
+        <button data-mode="نقدي" class="on">نقدي</button>
+        <button data-mode="تحويل">تحويل</button>
+        <button data-mode="آجل">آجل</button>
+        <button data-mode="ميكس">ميكس</button>
+        <button data-mode="هجين">هجين</button>
+      </div>
+      <div class="paymode" id="payMode"></div>
+      <div class="payrow" id="payFields" style="display:none">
+        <div class="pf"><label for="payCash">مدفوع نقدي</label>
+          <input id="payCash" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        <div class="pf"><label for="payTransfer">مدفوع تحويل</label>
+          <input id="payTransfer" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      </div>
+      <div class="payhint" id="payHint"></div>
+      <button class="btn out" id="custPick" style="display:none">العميل: مطلوب — اضغط للاختيار</button>
+    </div>
+  </div>
   <div class="foot">
     <div id="cartMsg"></div>
-    <div class="payrow"><span class="plabel">الإقفال</span></div>
-    <div class="paygrid" id="paySeg">
-      <button data-mode="نقدي" class="on">نقدي</button>
-      <button data-mode="تحويل">تحويل</button>
-      <button data-mode="آجل">آجل</button>
-      <button data-mode="ميكس">ميكس</button>
-      <button data-mode="هجين">هجين</button>
-    </div>
-    <div class="paymode" id="payMode"></div>
-    <div class="payrow" id="payFields" style="display:none">
-      <div class="pf"><label for="payCash">مدفوع نقدي</label>
-        <input id="payCash" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-      <div class="pf"><label for="payTransfer">مدفوع تحويل</label>
-        <input id="payTransfer" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-    </div>
-    <div class="payhint" id="payHint"></div>
-    <button class="btn out" id="custPick" style="display:none">العميل: مطلوب — اضغط للاختيار</button>
     <div class="total"><span>الإجمالي</span><span id="cartTotal">0</span></div>
     <div class="dsum" id="cartDisc"></div>
     <button class="btn ok big" id="btnSubmit">إقفال الفاتورة</button>
@@ -853,9 +866,9 @@ function renderCartBar(){
 function renderCart(){
   const ids = Object.keys(cart);
   if (!ids.length){
-    $('cartBody').innerHTML = '<div class="empty">السلة فاضية<br><span style="font-size:19px">ارجع للبيع واختار صنف</span></div>';
+    $('cartLines').innerHTML = '<div class="empty">السلة فاضية<br><span style="font-size:19px">ارجع للبيع واختار صنف</span></div>';
   } else {
-    $('cartBody').innerHTML = ids.map(id => {
+    $('cartLines').innerHTML = ids.map(id => {
       const p = byId[id]; if (!p) return '';
       const d = lineDisc(id);
       const sub = (p.byWeight ? qf(cart[id]) + ' كجم × ' + num(p.price) : cart[id] + ' × ' + num(p.price)) +
@@ -926,7 +939,10 @@ function renderPay(){
   });
   const split = (payMode === PAY.mix || payMode === PAY.hybrid);
   $('payFields').style.display = split ? '' : 'none';
-  if (split){ $('payCash').value = payCash; $('payTransfer').value = payTransfer; }
+  if (split){
+    if (document.activeElement !== $('payCash')) $('payCash').value = payCash;
+    if (document.activeElement !== $('payTransfer')) $('payTransfer').value = payTransfer;
+  }
   $('payMode').textContent = payModeText();
 
   const bad = payBad();
@@ -938,11 +954,14 @@ function renderPay(){
   const a = payAmounts();
   const over = a.dueC < 0;
   const due = a.dueC > 0;
-  const needCust = due > 0;
+  const needCust = due;
   const hint = $('payHint');
   let msg = '', bad2 = false;
   if (bad){ msg = 'اكتب مبلغ صحيح (أرقام بس، منزلتين بعد الفاصلة)'; bad2 = true; }
   else if (over){ msg = 'المدفوع أكبر من الإجمالي بـ ' + money(-a.dueC / 100) + ' جنيه'; bad2 = true; }
+  else if (payMode === PAY.mix && a.dueC !== 0){
+    msg = 'ميكس: النقدي + التحويل لازم يساووا الإجمالي بالظبط (ناقص ' + money(a.dueC / 100) + ')'; bad2 = true;
+  }
   else if (payMode === PAY.mix && (a.cashC <= 0 || a.trC <= 0)){
     msg = 'ميكس: اكتب مبلغ نقدي ومبلغ تحويل، والاتنين أكبر من صفر'; bad2 = true;
   }
@@ -975,8 +994,8 @@ $('paySeg').addEventListener('click', e => {
   payMode = b.dataset.mode;
   if (payMode === PAY.mix && payCash === '' && payTransfer === ''){
     // ميكس: نقطة بداية نص الإجمالي نقدي ونصه تحويل، والكاشير يعدّل
-    const half = money(cartTotals().total / 2);
-    payCash = half; payTransfer = half;
+    const tot = cartTotals().total, half = r2(tot / 2);
+    payCash = money(half); payTransfer = money(r2(tot - half));
   }
   if (payMode === PAY.hybrid){
     // هجين: لازم يفضل جزء آجل، فلو الخانات مساوية للإجمالي بنفرغها
@@ -2127,6 +2146,12 @@ $('moreBack').addEventListener('click', () => hide('more'));
 ['btnReload', 'btnLabels', 'btnMonth', 'btnSettings', 'btnCust'].forEach(id => $(id).addEventListener('click', () => hide('more')));
 $('btnCust').addEventListener('click', () => openCustomers('browse'));
 $('doneReturn').addEventListener('click', () => { hide('doneView'); openReturn(); });
+
+
+/* ===== خانات الدفع: تفضل ظاهرة فوق الكيبورد ===== */
+['payCash', 'payTransfer'].forEach(id => $(id).addEventListener('focus', e => {
+  setTimeout(() => e.target.scrollIntoView({block: 'center', behavior: 'smooth'}), 250);
+}));
 
 
 /* ===== بدء التشغيل ===== */
