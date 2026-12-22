@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B4A86">
+<title>لوحة مؤشرات المنفذ</title>
+<style>
+  :root{--bg:#eef2f6;--card:#fff;--ink:#10161d;--muted:#3c4854;--line:#c8d2dc;--brand:#0b4a86;--ok:#146c33;--bad:#b3261e;--warn:#8a4a00}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px}
+  header{background:var(--brand);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  header h1{margin:0;font-size:22px;font-weight:800;flex:1;min-width:150px}
+  .upd{font-size:14px;opacity:.92}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7CFC9A;margin-inline-end:6px}
+  .dot.off{background:#ffb4ab}
+  button,select,input{font-family:inherit;font-size:16px}
+  .hb{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700}
+  .wrap{max-width:1100px;margin:0 auto;padding:12px}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .seg{display:flex;gap:6px}
+  .seg button{border:2px solid #9fb0c0;background:#fff;color:#22303d;border-radius:10px;padding:8px 14px;font-weight:800}
+  .seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .low{margin-inline-start:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:700;font-size:15px}
+  .low input{width:64px;height:38px;border:2px solid var(--line);border-radius:10px;text-align:center;font-weight:800}
+  .msg{padding:12px 14px;border-radius:12px;margin-bottom:12px;font-weight:700;line-height:1.7;font-size:16px}
+  .msg.bad{background:#fdecea;color:var(--bad)} .msg.warn{background:#fff4e0;color:var(--warn)}
+  .setup{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .setup label{display:block;font-weight:800;margin:10px 0 6px}
+  .setup input{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;direction:ltr;text-align:left}
+  .setup .go{margin-top:14px;width:100%;height:52px;border:0;border-radius:14px;background:var(--ok);color:#fff;font-weight:800;font-size:18px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+  .kpi{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+  .kpi span{display:block;color:var(--muted);font-size:14px;font-weight:700}
+  .kpi b{display:block;font-size:28px;font-weight:900;color:var(--brand);margin-top:4px;white-space:nowrap}
+  .kpi b small{font-size:14px;color:var(--muted);font-weight:700}
+  .kpi.red b{color:var(--bad)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+  .card h3{margin:0 0 8px;font-size:18px}
+  .card.wide{grid-column:1/-1}
+  .cv{position:relative;height:250px}
+  .cv.tall{height:300px}
+  .lowrow{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:2px solid var(--line);font-size:16px}
+  .lowrow:last-child{border-bottom:0}
+  .lowrow b{white-space:nowrap}
+  .lowrow b.zero{color:var(--bad)} .lowrow b.few{color:var(--warn)}
+  .empty{color:var(--muted);text-align:center;padding:24px 8px;font-weight:700}
+  .foot{color:var(--muted);font-size:14px;text-align:center;padding:14px 0 24px}
+  .foot a{color:var(--brand);font-weight:700;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <h1>لوحة مؤشرات المنفذ</h1>
+  <span class="upd"><span class="dot off" id="dot"></span><span id="upd">جاري التحميل…</span></span>
+  <button class="hb" id="btnRef">تحديث الآن</button>
+</header>
+
+<div class="wrap">
+  <div id="setup" class="setup" style="display:none">
+    <b>إعداد أول مرة (مرة واحدة على الجهاز ده)</b>
+    <label for="inUrl">رابط الخادم (Web App URL)</label>
+    <input id="inUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="inKey">مفتاح الداشبورد (DASH_KEY)</label>
+    <input id="inKey" type="password" autocomplete="off">
+    <button class="go" id="btnSave">حفظ وفتح اللوحة</button>
+  </div>
+
+  <div id="main" style="display:none">
+    <div class="ctrl">
+      <div class="seg" id="seg">
+        <button data-d="7">٧ أيام</button>
+        <button data-d="30">٣٠ يوم</button>
+        <button data-d="90">٩٠ يوم</button>
+      </div>
+      <label class="low">تنبيه المخزون عند أقل من <input id="lowIn" type="number" min="0" step="1"></label>
+    </div>
+
+    <div id="alerts"></div>
+
+    <div class="kpis">
+      <div class="kpi"><span>مبيعات اليوم</span><b id="kToday">—</b></div>
+      <div class="kpi"><span>فواتير اليوم</span><b id="kInv">—</b></div>
+      <div class="kpi"><span>متوسط الفاتورة اليوم</span><b id="kAvg">—</b></div>
+      <div class="kpi red"><span>مرتجعات اليوم</span><b id="kRet">—</b></div>
+      <div class="kpi"><span>صافي اليوم</span><b id="kNet">—</b></div>
+      <div class="kpi"><span>صافي الشهر</span><b id="kMonth">—</b></div>
+      <div class="kpi"><span id="kRangeLbl">صافي الفترة</span><b id="kRange">—</b></div>
+      <div class="kpi red"><span>مستحق على العملاء</span><b id="kRec">—</b></div>
+    </div>
+
+    <div class="grid">
+      <div class="card wide"><h3>المبيعات اليومية (نقدي / تحويل / آجل)</h3><div class="cv"><canvas id="chDaily"></canvas></div></div>
+      <div class="card"><h3>أكتر الأصناف مبيعًا (بالقيمة)</h3><div class="cv tall"><canvas id="chTop"></canvas></div></div>
+      <div class="card"><h3>طرق الدفع</h3><div class="cv tall"><canvas id="chPay"></canvas></div></div>
+      <div class="card wide"><h3 id="lowTitle">أصناف قربت تخلص</h3><div id="lowList"><div class="empty">جاري التحميل…</div></div></div>
+    </div>
+    <div class="foot">بتتحدث لوحدها كل دقيقة · <a id="reset">تغيير الرابط أو المفتاح</a></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString('en', {maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REFRESH_MS = 60000;
+const COLORS = ['#0b4a86','#146c33','#8a4a00','#6b3fa0','#b3261e','#0e7490'];
+const K = {url:'ms_url', key:'ms_dash_key', days:'ms_dash_days', low:'ms_dash_low'};
+
+let days = Number(localStorage.getItem(K.days)) || 30;
+let low = localStorage.getItem(K.low); low = low === null ? 5 : Number(low);
+let busy = false, charts = {}, timer = null;
+
+function mk(id, cfg){
+  if (typeof Chart === 'undefined') return;
+  if (charts[id]){ charts[id].data = cfg.data; charts[id].update(); }
+  else charts[id] = new Chart($(id), cfg);
+}
+const baseOpts = extra => Object.assign({responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}}, extra || {});
+
+function showSetup(){
+  $('main').style.display = 'none'; $('setup').style.display = '';
+  $('inUrl').value = localStorage.getItem(K.url) || '';
+  $('inKey').value = localStorage.getItem(K.key) || '';
+  $('dot').classList.add('off'); $('upd').textContent = 'محتاج إعداد';
+}
+
+function render(d){
+  const t = d.today, m = d.month, r = d.range;
+  $('kToday').innerHTML = fmt(t.sales) + ' <small>جنيه</small>';
+  $('kInv').textContent = fmt(t.invoices);
+  $('kAvg').innerHTML = fmt(t.invoices ? t.sales / t.invoices : 0) + ' <small>جنيه</small>';
+  $('kRet').innerHTML = fmt(t.returns) + ' <small>جنيه</small>';
+  $('kNet').innerHTML = fmt(t.net) + ' <small>جنيه</small>';
+  $('kMonth').innerHTML = fmt(m.net) + ' <small>جنيه</small>';
+  $('kRangeLbl').textContent = 'صافي آخر ' + r.days + ' يوم';
+  $('kRange').innerHTML = fmt(r.net) + ' <small>جنيه</small>';
+  $('kRec').innerHTML = fmt(d.customers.totalBalance) + ' <small>جنيه</small>';
+
+  const lbl = d.byDay.map(x => x.date.slice(5));
+  mk('chDaily', {type:'bar', data:{labels:lbl, datasets:[
+    {label:'نقدي', data:d.byDay.map(x => x.cash), backgroundColor:'#0b4a86'},
+    {label:'تحويل', data:d.byDay.map(x => x.transfer), backgroundColor:'#146c33'},
+    {label:'آجل', data:d.byDay.map(x => x.credit), backgroundColor:'#8a4a00'}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', rtl:true}},
+      scales:{x:{stacked:true}, y:{stacked:true, beginAtZero:true}}}});
+  mk('chTop', {type:'bar', data:{labels:(d.top || []).map(x => x.name), datasets:[
+    {label:'القيمة', data:(d.top || []).map(x => x.net), backgroundColor:'#146c33', borderRadius:4}]},
+    options:baseOpts({indexAxis:'y', scales:{x:{beginAtZero:true}}})});
+  mk('chPay', {type:'doughnut', data:{labels:(d.byPay || []).map(x => x.k), datasets:[
+    {data:(d.byPay || []).map(x => x.v), backgroundColor:COLORS}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', rtl:true}}}});
+
+  const lim = d.lowLimit != null ? d.lowLimit : low;
+  $('lowTitle').textContent = 'أصناف رصيدها أقل من ' + fmt(lim);
+  const list = d.low || [];
+  $('lowList').innerHTML = list.length ? list.map(p =>
+    '<div class="lowrow"><span>' + esc(p.name) + '</span><b class="' + (p.balance <= 0 ? 'zero' : 'few') + '">' +
+    (p.balance <= 0 ? 'نفد' : fmt(p.balance) + (p.byWeight ? ' كجم' : '')) + '</b></div>'
+  ).join('') : '<div class="empty">كل الأصناف فوق حد التنبيه ✓</div>';
+}
+
+async function load(){
+  const url = localStorage.getItem(K.url), key = localStorage.getItem(K.key);
+  if (!url || !key){ showSetup(); return; }
+  if (busy) return; busy = true;
+  $('setup').style.display = 'none'; $('main').style.display = '';
+  try{
+    const res = await fetch(url + '?action=dashboard&days=' + days + '&low=' + low + '&key=' + encodeURIComponent(key));
+    const d = await res.json();
+    if (!d.ok){
+      if (d.error === 'BAD_KEY'){ showSetup(); $('upd').textContent = 'المفتاح غير صحيح'; return; }
+      $('alerts').innerHTML = '<div class="msg bad">' + esc(d.message || 'خطأ في الخادم') + '</div>';
+      $('dot').classList.add('off'); $('upd').textContent = 'فشل التحديث'; return;
+    }
+    $('alerts').innerHTML = '';
+    render(d);
+    $('dot').classList.remove('off');
+    $('upd').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+  }catch(e){
+    $('alerts').innerHTML = '<div class="msg bad">تعذر الاتصال بالخادم. هيحاول تاني تلقائيًا.</div>';
+    $('dot').classList.add('off'); $('upd').textContent = 'غير متصل';
+  }finally{ busy = false; }
+}
+
+function syncSeg(){ document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', Number(b.dataset.d) === days)); }
+$('seg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  days = Number(b.dataset.d); localStorage.setItem(K.days, days); syncSeg(); load();
+});
+$('lowIn').value = low;
+$('lowIn').addEventListener('change', e => {
+  const v = Number(e.target.value); low = isFinite(v) && v >= 0 ? v : 5;
+  localStorage.setItem(K.low, low); load();
+});
+$('btnRef').addEventListener('click', load);
+$('reset').addEventListener('click', showSetup);
+$('btnSave').addEventListener('click', () => {
+  const u = $('inUrl').value.trim(), k = $('inKey').value.trim();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u) || !k){
+    $('inKey').style.borderColor = '#b3261e'; return;
+  }
+  localStorage.setItem(K.url, u); localStorage.setItem(K.key, k); load();
+});
+
+setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+syncSeg(); load();
+})();
+</script>
+</body>
+</html>
