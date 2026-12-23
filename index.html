@@ -400,6 +400,12 @@
     </div>
     <div class="qlabel" id="wLabel">الوزن (كجم)</div>
     <div class="qnet"><span id="wTotal">—</span></div>
+    <div class="discbox">
+      <label for="wDisc">خصم (جنيه)</label>
+      <input id="wDisc" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+      <span class="dhint" id="wDiscHint"></span>
+    </div>
+    <div class="qnet" id="wNet"></div>
     <div class="qmsg" id="wMsg"></div>
     <button class="btn ok big" id="wOk">إضافة للسلة</button>
   </div>
@@ -1100,15 +1106,35 @@ function openWeight(p, mode){
   $('wLabel').textContent = mode === 'set' ? 'الوزن الكلي الجديد (كجم)' : (cur ? 'وزن إضافي (كجم)' : 'الوزن (كجم)');
   $('wOk').textContent = mode === 'set' ? 'تعديل الوزن' : 'إضافة للسلة';
   $('wInput').value = mode === 'set' ? String(cur) : '';
+  const dlabel = document.querySelector('label[for="wDisc"]');
+  if (dlabel) dlabel.textContent = (cur > 0 && mode !== 'set') ? 'خصم (جنيه) على السطر كله' : 'خصم (جنيه)';
+  $('wDisc').value = disc[p.id] ? String(disc[p.id]) : '';
+  $('wDisc').classList.remove('bad');
+  $('wDiscHint').textContent = '';
   $('wMsg').innerHTML = '';
   updWTotal(); show('weigh');
   setTimeout(() => { $('wInput').focus(); $('wInput').select(); }, 60);
 }
+function wDiscVal(){
+  const raw = normNum($('wDisc').value);
+  if (raw === '') return 0;
+  if (!/^\d+(\.\d{1,2})?$/.test(raw)) return NaN;
+  return Number(raw);
+}
 function updWTotal(){
   const w = parseW($('wInput').value);
-  if (isNaN(w) || w <= 0 || !wProd){ $('wTotal').textContent = '—'; return; }
-  const base = wMode === 'set' ? 0 : (cart[wProd.id] || 0);
-  $('wTotal').textContent = num(r2(r3(base + w) * wProd.price));
+  const base = wMode === 'set' ? 0 : (wProd ? (cart[wProd.id] || 0) : 0);
+  const gross = (!isNaN(w) && w > 0 && wProd) ? r2(r3(base + w) * wProd.price) : 0;
+  const d = wDiscVal();
+  const bad = isNaN(d) || d > gross;
+  $('wDisc').classList.toggle('bad', bad && $('wDisc').value.trim() !== '');
+  $('wDiscHint').textContent = isNaN(d) ? 'رقم غلط' : (d > gross ? 'أقصى خصم ' + num(gross) : '');
+  $('wTotal').textContent = gross ? num(gross) + ' جنيه' : '—';
+  const net = r2(gross - (isNaN(d) ? 0 : Math.min(d, gross)));
+  $('wNet').textContent = (gross && !isNaN(d) && d > 0) ? 'الصافي: ' + num(net) + ' جنيه' : '';
+  const label = wMode === 'set' ? 'تعديل الوزن' : 'إضافة للسلة';
+  $('wOk').textContent = (gross && !bad) ? label + ' · ' + num(net) + ' جنيه' : label;
+  $('wOk').disabled = bad || !gross;
 }
 function confirmWeight(){
   const p = wProd; if (!p) return;
@@ -1117,12 +1143,20 @@ function confirmWeight(){
   const cur = cart[p.id] || 0;
   const nw = r3(wMode === 'set' ? w : cur + w);
   if (nw > p.balance + 1e-9){ $('wMsg').innerHTML = '<div class="msg bad">المتاح من «' + esc(p.name) + '» ' + qf(p.balance) + ' كجم فقط.</div>'; return; }
-  cart[p.id] = nw; clampDisc(p.id); touch();
+  const d = wDiscVal(), gross = r2(nw * p.price);
+  if (isNaN(d)){ $('wMsg').innerHTML = '<div class="msg bad">الخصم لازم يكون رقم، وبحد أقصى رقمين بعد الفاصلة.</div>'; return; }
+  if (d > gross){ $('wMsg').innerHTML = '<div class="msg bad">الخصم أكبر من قيمة الصنف (' + num(gross) + ' جنيه).</div>'; return; }
+  cart[p.id] = nw;
+  if (d > 0) disc[p.id] = r2(d); else delete disc[p.id];
+  clampDisc(p.id); touch();
   hide('weigh');
-  toast(p.name + ': ' + qf(nw) + ' كجم');
+  toast(p.name + ': ' + qf(nw) + ' كجم' + (d > 0 ? ' · خصم ' + num(r2(d)) : ''));
 }
 $('wInput').addEventListener('input', updWTotal);
 $('wInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); confirmWeight(); } });
+$('wDisc').addEventListener('input', updWTotal);
+$('wDisc').addEventListener('change', updWTotal);
+$('wDisc').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); confirmWeight(); } });
 $('wOk').addEventListener('click', confirmWeight);
 $('wClose').addEventListener('click', () => hide('weigh'));
 
